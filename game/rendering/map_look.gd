@@ -18,7 +18,8 @@ const WORLDS := {
 	"indoor": {"background_color": Color(0.004, 0.006, 0.010), "ambient_light_color": Color(0.36, 0.42, 0.56),
 		"ambient_light_energy": 0.10, "fog_light_color": Color(0.020, 0.028, 0.036), "adjustment_saturation": 0.86},
 	"campus": {"background_color": Color(0.006, 0.008, 0.014), "ambient_light_color": Color(0.40, 0.44, 0.52),
-		"ambient_light_energy": 0.62, "fog_light_color": Color(0.016, 0.020, 0.030), "adjustment_saturation": 0.93},
+		"ambient_light_energy": 0.78, "fog_light_color": Color(0.016, 0.020, 0.030), "adjustment_saturation": 1.0,
+		"tonemap_exposure": 1.2},
 }
 const SCREEN := {"ssao_enabled": true, "ssao_radius": 1.2, "ssao_intensity": 2.2, "ssao_power": 1.6,
 	"ssao_detail": 0.5, "ssao_light_affect": 0.25, "glow_enabled": true, "glow_intensity": 0.12,
@@ -52,12 +53,30 @@ const LAMP_MAX_SATURATION := 0.34
 const DAWN_ENERGY := 1.0
 const DAWN_COLOR := Color(0.72, 0.72, 0.70)
 ## Its mirror-like glint on the damp paving reads as white glare over the whole yard: keep only a trace.
-const DAWN_SPECULAR := 0.12
+const DAWN_SPECULAR := 0.04
 const SKY_SHADER := preload("res://rendering/night_sky.gdshader")
 const SKY_NOISE := preload("res://assets/textures/graphics_pilot/room407_shell/noise.png")
 ## The phone torch: a bright core with a soft, wide edge (D-133 keeps it no brighter overall).
-const TORCH := {"light_color": Color(1.0, 0.95, 0.86), "light_energy": 1.9, "spot_angle": 34.0,
-	"spot_angle_attenuation": 2.4, "spot_attenuation": 1.25, "spot_range": 14.0}
+## T-275 (R4): outdoors the pictures have its pool reach the grass 8-12 m away.
+## A slow fall-off and a longer range do that; the energy came down so that at room distances (about 3 m) it is
+## as bright as before, and nearer than that it is dimmer (less burn-out on a wall at arm's length).
+const TORCH := {"light_color": Color(1.0, 0.95, 0.86), "light_energy": 0.7, "spot_angle": 34.0,
+	"spot_angle_attenuation": 2.4, "spot_attenuation": 0.25, "spot_range": 20.0}
+## Room 407 blends the torch to its own values at the door (room407.gd ROOM_TORCH, D-133) but leaves the fall-off
+## alone: inside it the torch keeps the fall-off the owner approved with R0, over the same 0.35 s.
+const TORCH_ROOM407_ATTENUATION := 1.25
+const TORCH_BLEND_TIME := 0.35
+## T-275 (R4): every street light post lights the road, the verge and the trees under it, as in the pictures
+## (the scenes lit 6 of the 21 posts, orange). One plain lamp per post at its glass (lamp_steel.glb: 7.07 m up,
+## 1.475 m out along the arm), no shadow, faded out with distance. The lights already in Props/Lights that sit
+## on a post take the same colour and reach; the flickering ones keep their own energy (campus/flicker.gd).
+const REST_REAL := preload("res://scenes/levels/campus/rest_real.gd")
+const POST_GLASS := Vector3(0.0, 6.9, 1.475)
+const POST_LIGHT := {"light_color": Color(1.0, 0.94, 0.82), "light_energy": 3.4, "omni_range": 22.0,
+	"omni_attenuation": 1.0, "light_specular": 0.25, "shadow_enabled": false, "distance_fade_enabled": true,
+	"distance_fade_begin": 75.0, "distance_fade_length": 25.0}
+## An existing light this close (in plan) to a post is that post's light.
+const POST_TAKEN := 4.0
 ## Chapters 1-2 see the garden and house A from floor 4 as a backdrop that only ambient light reached. With the
 ## night ambient it would be black: a moon that lights the backdrop alone (its own render layer) keeps it.
 const BACKDROP_LAYER := 1 << 10
@@ -75,6 +94,7 @@ static var enabled := false
 static var ssr := false
 ## Room 407 inside, in world space, while a scene with it is up (empty size: none).
 static var _room407 := AABB()
+var _torch_room_weight := 0.0
 
 
 func _ready() -> void:
@@ -85,6 +105,7 @@ func _ready() -> void:
 			ssr = arg.trim_prefix(SSR_ARG).to_int() != 0
 	RenderingServer.global_shader_parameter_set(&"look_age", AGE if enabled else 0.0)
 	RenderingServer.global_shader_parameter_set(&"look_wet", WET if enabled else 0.0)
+	set_process(enabled)
 	if not enabled:
 		return
 	var scene := get_parent()
@@ -97,6 +118,8 @@ func _ready() -> void:
 		tune_light(light)
 	if world_name == "indoor":
 		_moon(scene)
+	else:
+		_street_lights(scene)
 	var floor4 := scene.get_node_or_null("Floor4") as Node3D
 	if floor4 != null:
 		var fill := OmniLight3D.new()
@@ -108,6 +131,18 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+func _process(delta: float) -> void:
+	if not _room407.has_volume():
+		return
+	var camera := get_viewport().get_camera_3d()
+	var torch := camera.find_child("Flashlight", true, false) as SpotLight3D if camera != null else null
+	if torch == null:
+		return
+	var inside := _room407.has_point(camera.global_position)
+	_torch_room_weight = move_toward(_torch_room_weight, 1.0 if inside else 0.0, delta / TORCH_BLEND_TIME)
+	torch.spot_attenuation = lerpf(TORCH.spot_attenuation, TORCH_ROOM407_ATTENUATION, _torch_room_weight)
+
+
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"look_age", 0.0)
 	RenderingServer.global_shader_parameter_set(&"look_wet", 0.0)
@@ -117,6 +152,42 @@ func _exit_tree() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is Light3D:
 		tune_light.call_deferred(node)
+
+
+func _street_lights(scene: Node) -> void:
+	var road := scene.get_node_or_null("Campus/Road")
+	if road == null:
+		return
+	var old: Array[OmniLight3D] = []
+	var props := scene.get_node_or_null("Campus/Props/Lights")
+	if props != null:
+		for light: OmniLight3D in props.find_children("*", "OmniLight3D", false, false):
+			old.append(light)
+	var holder := Node3D.new()
+	holder.name = "MapLookStreetLights"
+	add_child(holder)
+	for cluster in road.get_children():
+		if not String(cluster.name).begins_with("StreetLights_"):
+			continue
+		var points: Variant = cluster.get("points")
+		if not points is PackedVector3Array:
+			continue
+		for point: Vector3 in (cluster as Node3D).global_transform * (points as PackedVector3Array):
+			var taken: OmniLight3D = null
+			for light in old:
+				var offset := light.global_position - point
+				if Vector2(offset.x, offset.z).length() < POST_TAKEN:
+					taken = light
+			var lamp := taken
+			if lamp == null:
+				lamp = OmniLight3D.new()
+				lamp.set_meta(&"map_look", true)
+				holder.add_child(lamp)
+			var flickers := lamp.get_script() != null
+			for property: String in POST_LIGHT:
+				if not (flickers and property == "light_energy"):
+					lamp.set(property, POST_LIGHT[property])
+			lamp.global_position = point + Basis(Vector3.UP, REST_REAL.lamp_yaw(point.x, point.z)) * POST_GLASS
 
 
 func _moon(scene: Node) -> void:
@@ -156,7 +227,7 @@ static func _world(world: WorldEnvironment, world_name: String) -> void:
 			environment.set(property, outside[property])
 		for key: StringName in [&"outside_lighting", &"outside_ssao", &"outside_ssao_radius"]:
 			environment.remove_meta(key)
-	var values: Dictionary = WORLDS[world_name].merged(SCREEN)
+	var values: Dictionary = SCREEN.merged(WORLDS[world_name], true)
 	if ssr:
 		values.merge(REFLECTIONS)
 	for property: String in values:
