@@ -35,6 +35,11 @@ uniform int debug_channel = -1;
 // (surface as built) unless that look is on. They read the same noise in world space, so they need no mask.
 global uniform float look_age;
 global uniform float look_wet;
+// T-275 (R4): how much lighter this surface is in the pictures than its scan (asphalt: grey, not black).
+uniform float look_lift = 0.0;
+// T-275 (R4): 1 on walls that stand in the weather. The pictures have them faded in patches, with dark run-off
+// down from ledges and a dirty foot where rain splashes up from the ground (campus ground level, y = -9.9).
+uniform float look_weather = 0.0;
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -118,14 +123,26 @@ void fragment() {
 		albedo = mix(albedo, albedo * stain_color * 0.78, streak * 0.8 * look_age);
 		albedo = mix(albedo, mould_color, overhead * smoothstep(0.7, 0.95, texture(noise, blotch_uv * 1.9).r * blotch) * 0.6 * look_age);
 		rough = min(rough + 0.1 * (blotch + streak) * look_age, 1.0);
+		float weather = look_weather * look_age * (flat_face ? 0.0 : 1.0);
+		if (weather > 0.0) {
+			float fade = smoothstep(0.3, 0.65, texture(noise, vec2(along, world_position.y) * 0.047).a);
+			albedo = mix(albedo, mix(vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), albedo, 0.45) * 1.1, fade * 0.75 * weather);
+			float run = smoothstep(0.47, 0.72, texture(noise, vec2(along * 0.93, world_position.y * 0.043)).g)
+					* smoothstep(0.38, 0.7, texture(noise, vec2(along * 0.071, world_position.y * 0.13)).r);
+			albedo = mix(albedo, albedo * vec3(0.3, 0.29, 0.27), run * 0.75 * weather);
+			float foot = smoothstep(1.3, 0.0, world_position.y + 9.9) * (0.6 + 0.4 * texture(noise, vec2(along * 0.37, 0.5)).a);
+			albedo = mix(albedo, albedo * vec3(0.42, 0.41, 0.36), foot * 0.8 * weather);
+			rough = min(rough + 0.15 * run * weather, 1.0);
+		}
 	}
 	if (look_wet > 0.0 && world_normal.y > 0.5) {
 		// Damp, foot-polished floor: glossy everywhere, with pooled patches that are darker and flat.
 		float pool = texture(noise, world_position.xz * 0.11).r * 0.6 + texture(noise, world_position.xz * 0.37).g * 0.4;
-		float damp = smoothstep(0.3, 0.62, pool);
+		// A coarse surface (asphalt, pavers) holds less standing water than glazed tiles.
+		float damp = smoothstep(0.3, 0.62, pool) * smoothstep(1.0, 0.55, rough);
 		rough = mix(rough, mix(max(rough * 0.5, 0.22), 0.16, damp), look_wet);
 		albedo = mix(albedo, vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), 0.35 * look_wet);
-		albedo *= 1.0 - 0.12 * damp * look_wet;
+		albedo *= (1.0 - 0.12 * damp * look_wet) * (1.0 + look_lift * look_wet);
 		nrm = mix(nrm, vec3(0.5, 0.5, 1.0), damp * 0.65 * look_wet);
 	}
 	if (debug_channel >= 0) {

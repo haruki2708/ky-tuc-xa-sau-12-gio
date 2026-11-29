@@ -24,3 +24,4 @@ shader_parameter/normal_strength = 0.8
 shader_parameter/grime_color = Color(0.4, 0.37, 0.31, 1)
 shader_parameter/stain_color = Color(0.5, 0.45, 0.36, 1)
 shader_parameter/noise = ExtResource("6")
+shader_parameter/look_weather = 1.0

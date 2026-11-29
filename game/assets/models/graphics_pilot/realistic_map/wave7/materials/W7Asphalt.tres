@@ -22,3 +22,4 @@ shader_parameter/grout_strength = 0.8
 shader_parameter/normal_strength = 0.8
 shader_parameter/grime_color = Color(0.3, 0.29, 0.27, 1)
 shader_parameter/noise = ExtResource("6")
+shader_parameter/look_lift = 0.9
