@@ -92,17 +92,27 @@ const ROOM407_MARGIN := 0.05
 
 static var enabled := false
 static var ssr := false
+static var _args_read := false
 ## Room 407 inside, in world space, while a scene with it is up (empty size: none).
 static var _room407 := AABB()
 var _torch_room_weight := 0.0
 
 
+## Whether the look is on. Parts of a scene that are built before this node is ready ask here (rest_real.gd picks
+## the tree models when the campus loads).
+static func is_on() -> bool:
+	if not _args_read:
+		_args_read = true
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with(ARG):
+				enabled = arg.trim_prefix(ARG).to_int() != 0
+			elif arg.begins_with(SSR_ARG):
+				ssr = arg.trim_prefix(SSR_ARG).to_int() != 0
+	return enabled
+
+
 func _ready() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with(ARG):
-			enabled = arg.trim_prefix(ARG).to_int() != 0
-		elif arg.begins_with(SSR_ARG):
-			ssr = arg.trim_prefix(SSR_ARG).to_int() != 0
+	is_on()
 	RenderingServer.global_shader_parameter_set(&"look_age", AGE if enabled else 0.0)
 	RenderingServer.global_shader_parameter_set(&"look_wet", WET if enabled else 0.0)
 	set_process(enabled)

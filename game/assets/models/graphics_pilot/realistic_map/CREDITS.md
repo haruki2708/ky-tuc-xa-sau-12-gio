@@ -114,3 +114,8 @@ Lượt 2 (D-188), dựng bằng script Blender trong `art_source/graphics_upgra
   `game/scenes/levels/cctv/cctv_room_real.gd`; nguồn ở CREDITS của các thư mục `room407_*`.
 
 Lượt 1 (hình mẫu) có thêm `cctv_light_set.glb` (giường, tủ thép nhẹ, phương án D1); lượt 2 đã bỏ vì D-188 chọn D2.
+
+## T-275 (R4, đồ hoạ theo ảnh GPT)
+
+- `wave7/tree_phuong_look.glb`: cây phượng tán thưa, có tầng, chỉ dùng khi bật `--look=1`. Dựng bằng script Blender `art_source/graphics_upgrade/map_look/r4/build_r4_trees.py` (không extension, không tải về).
+- `textures/.../wave7/leaf_phuong_look.png`: bộ lá phượng vẽ bằng code (`art_source/graphics_upgrade/map_look/r4/make_r4_textures.py`, numpy + Pillow), không ảnh AI, không tải về.

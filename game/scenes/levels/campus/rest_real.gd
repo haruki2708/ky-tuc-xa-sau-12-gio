@@ -12,6 +12,7 @@ extends Node3D
 ## The real MultiMeshes hang under this node (one child per cluster), not under the clusters.
 const MODELS := "res://assets/models/graphics_pilot/realistic_map/wave7/"
 const SPECIES := ["bang", "phuong", "xacu"]
+const LOOK_MODELS := {"tree_phuong.glb": "tree_phuong_look.glb"}
 const NO_SHADOW := ["Verge", "Paved", "Road", "Paint", "Edge", "Outside", "Chainlink"]
 const BARK_END := 90.0
 const NEAR_END := 45.0
@@ -150,7 +151,12 @@ func _trees(cluster: Node, points: PackedVector3Array) -> void:
 		var list: Array[Transform3D] = by_species[sp]
 		list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p))
 	for sp: int in by_species:
-		var parts: Dictionary = _parts("tree_%s.glb" % SPECIES[sp])
+		var file := "tree_%s.glb" % SPECIES[sp]
+		# T-275 (R4): a model built for the reference-picture look, only while that look is on (loaded by path: the
+		# look script preloads this one).
+		if LOOK_MODELS.has(file) and (load("res://rendering/map_look.gd") as GDScript).call("is_on"):
+			file = LOOK_MODELS[file]
+		var parts: Dictionary = _parts(file)
 		var xforms: Array[Transform3D] = by_species[sp]
 		var tag := String(SPECIES[sp]).capitalize()
 		_multi(holder, tag + "Bark", parts.Bark[0], parts.Bark[1], xforms, 0.0, BARK_END, true)
