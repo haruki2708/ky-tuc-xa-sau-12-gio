@@ -24,12 +24,13 @@ Viết 29/11/2026 sau [T-273](../tasks/T-273-map-look-foundation.md) (R0), D-200
 
 | | Chương 1–2 (chỉ tầng 4) | Chương 3–4 (có khuôn viên) |
 |---|---|---|
-| Sáng nền | 0,10, màu (0,36; 0,42; 0,56) | 0,62, màu (0,40; 0,44; 0,52) |
-| Bão hoà màu | 0,86 | 0,93 |
+| Sáng nền | 0,10, màu (0,36; 0,42; 0,56) | 0,78 (R4), màu (0,40; 0,44; 0,52) |
+| Bão hoà màu | 0,86 | 1,0 (R4) |
+| Phơi sáng | 1,05 | 1,2 (R4) |
 
 Chung cho cả hai:
 - SSAO bán kính 1,2, cường độ 2,2, độ mũ 1,6; glow 0,12.
-- Phơi sáng 1,05, điểm trắng 4,0, tương phản 1,1.
+- Điểm trắng 4,0, tương phản 1,1.
 - Trời: `night_sky.gdshader`; sương ảnh hưởng trời 0,25.
 - Phản chiếu màn hình (SSR): **không bật**. Thử rồi, không thấy khác.
 
@@ -40,8 +41,9 @@ Chung cho cả hai:
 | Đèn trắng không bóng đổ (tuýp, bóng tròn; bão hoà màu ≤ 0,34) | pha 85% về (1; 0,98; 0,94) | × 1,3 | × 1,6, nhưng **dừng trước phòng 407** | 1,2 | `light_size` 0,12 |
 | Đèn trắng có bóng đổ (4 đèn hành lang gần 407, D-104) | như trên | × 1,3 × 1,3 | **giữ nguyên** | 0,7 | giữ bóng cứng, **không bóng mềm** |
 | Đèn có màu (trăng qua cửa sổ, LED) | giữ | giữ | giữ | giữ | giữ |
-| "Dawn" chương 3–4 | (0,72; 0,72; 0,70) | giữ | | | phản chiếu 0,12 |
-| Đèn pin | (1; 0,95; 0,86) | 1,9 | 14 m | 1,25 | góc 34°, viền mềm 2,4 |
+| "Dawn" chương 3–4 | (0,72; 0,72; 0,70) | giữ | | | phản chiếu 0,04 (R4) |
+| Đèn pin (R4) | (1; 0,95; 0,86) | 0,7 | 20 m | 0,25; **trong phòng 407 là 1,25** | góc 34°, viền mềm 2,4 |
+| Đèn đường (R4), một đèn mỗi cột trong 21 cột | (1; 0,94; 0,82) | 3,4 | 22 m | 1,0 | không bóng, phản chiếu 0,25, mờ dần từ 75 m |
 
 Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 
@@ -54,7 +56,10 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | | Áp cho | Hiệu ứng |
 |---|---|---|
 | `look_age` | tường, trần sơn (`kind` 0) | Vết loang và vệt chảy dọc theo toạ độ thế giới; trần tối thêm 35%, có mốc |
-| `look_wet` | mọi mặt hướng lên dùng shader này | Độ nhám × 0,5 (tối thiểu 0,22); mảng đọng nước nhám 0,16, sẫm 12%; bớt bão hoà 35% |
+| `look_wet` | mọi mặt hướng lên dùng shader này | Độ nhám × 0,5 (tối thiểu 0,22); mảng đọng nước nhám 0,16, sẫm 12%; bớt bão hoà 35%. Mặt thô (độ nhám gốc gần 1) ít đọng nước hơn (R4) |
+| `look_lift` (R4, theo từng vật liệu, mặc định 0) | mặt hướng lên | Sáng thêm theo tỉ lệ. `W7Asphalt` = 0,9 (đường nhựa xám, không đen) |
+| `look_weather` (R4, theo từng vật liệu, mặc định 0) | tường ngoài trời | Bạc màu từng mảng, vệt nước chảy thưa, chân tường bẩn trong 1,3 m trên mặt đất y = −9,9. Đặt 1 cho `W7WallYellow`, `W7WallPale`, `W7Concrete`, `W7Trim`, `F4Exterior` |
+| Cỏ (R4) | `wave3/materials/ground_blend.gdshader` | Nhận `look_age`: cỏ nhạt, ngả ô-liu (× 1,7; 1,6; 1,2) |
 
 ## 3. Luật cho các đợt R1–R8
 
@@ -65,6 +70,9 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 5. **Không đo FPS** (D-179, D-202). Nếu cần đo: thời gian khung đo bằng đồng hồ trên máy này dao động mạnh, vì hình đi qua card tích hợp ra màn 120 Hz. Dùng thời gian GPU (`RenderingServer.viewport_get_measured_render_time_gpu`), đo hai chiều. Chủ dự án không được dùng máy trong lúc đo: Godot bị che hoặc thu nhỏ thì ngừng vẽ và số đứng yên.
 6. Script chạy từ dòng lệnh phải `preload("res://rendering/map_look.gd")`: tên lớp `MapLook` chưa có trong bộ nhớ lớp khi chưa mở editor.
 
+7. Tường ngoài trời của khu: đặt `shader_parameter/look_weather = 1.0` trong file `.tres` của vật liệu (tường trong nhà để 0).
+8. Trong nhà ở chương 3–4 quá sáng vì sáng nền và "Dawn" của khuôn viên: dùng `ReflectionProbe` kiểu trong nhà có sáng nền riêng cho từng toà, và `light_cull_mask` để "Dawn" không chiếu phần trong nhà. Không hạ sáng nền chung.
+
 ## 4. Việc đã biết cho từng đợt (từ ảnh kiểm R0)
 
 | Đợt | Việc |
@@ -72,6 +80,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | R1 phòng 407 | Phòng giữ ánh sáng riêng (D-113, D-133), chỉ có sàn bóng và trần ố. Làm cho khớp ảnh GPT: sáng hơn, tường vàng, mùng lưới |
 | R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
 | R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
-| R4 ngoài trời | Đường, sân tối hơn ảnh GPT: đèn đường chưa toả vùng sáng. Cây chưa đổi |
-| R5 vườn, sân, cổng | Đèn vườn (`campus/flicker.gd`) đặt độ mạnh tuyệt đối 0,35 nên không được × 1,3; cột đèn chưa sáng như ảnh. Sân lát còn một mảng bóng trắng nhìn từ tầng 4 |
+| R4 ngoài trời | Lượt 1 xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin. Còn: cây (lượt 2), vết nứt mặt đường, sân bê tông ướt |
+| R5 vườn, sân, cổng | Đèn vườn (`campus/flicker.gd`) đặt độ mạnh tuyệt đối 0,35 nên không được × 1,3; cột đèn chưa sáng như ảnh. Cỏ sân vận động dùng vật liệu khác nên còn tối. Tường ngoài của cổng, chốt bảo vệ: đặt `look_weather = 1` cho vật liệu của khu |
+| R6, R7 nhà ăn, thư viện | Tường ngoài (`W6Facade*`, `W8Facade*`): đặt `look_weather = 1` |
 | R8 phòng bệnh, CCTV | Phòng bệnh chưa đụng tới. Hành lang trường quay CCTV tối hơn ảnh GPT |
