@@ -1,5 +1,5 @@
 # T-275 — R4: ngoài trời theo ảnh GPT (trời, đường, đèn đường, cỏ, mặt ngoài các nhà)
-- Lane: integrator | Trạng thái: **lượt 1 xong và merge 29/11/2026 `63a47b3c` (full test 1114/0, check 0 lỗi); cây chưa làm (lượt 2)** | Model: Mythos 5.2 high.
+- Lane: integrator | Trạng thái: **xong 29/11/2026: lượt 1 merge `63a47b3c`, lượt 2 (cây phượng) merge `3f99b4ca`; full test 1114 đạt / 0 hỏng, check 0 lỗi** | Model: Mythos 5.2 high.
 - Nhánh: `integrator/T-275-map-look-r4-outdoor`.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-203 (integrator làm ngoài trời, tự duyệt theo ảnh GPT; mọi thay đổi sau công tắc `--look=1`). Chủ dự án giao 29/11: "ok thế bạn làm R4 đi".
 - Kế hoạch: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) đợt R4. Thông số chung: [`MAP_LOOK_PARAMS.md`](../design/MAP_LOOK_PARAMS.md).
@@ -25,7 +25,7 @@ Mọi thay đổi nằm sau `-- --look=1`. Tắt công tắc: chụp lại 7 gó
 | Nhóm | Đã gần | Còn lệch |
 |---|---|---|
 | Đường (13: 01–03, 07) | Mặt đường xám có vũng sáng đèn, cột đèn sáng nối nhau, cỏ hai bên thấy được | Vạch sơn còn trắng gắt; đường chưa có vết nứt và mảng vá rõ như ảnh |
-| Cây (13: 01–05, 09–10) | Tán cây gần đèn được chiếu sáng | **Hình cây chưa đổi**: tán thưa, phẳng, lá là mảng màu; ảnh GPT tán dày, thấy lá. Việc của lượt 2 |
+| Cây (13: 01–05, 09–10) | Phượng: tán có tầng, thấy từng tàu lá, hoa thành chùm (lượt 2). Lá mọi cây nhạt và ngả ô-liu hơn | Bàng và xà cừ giữ hình cũ (đã gần ảnh GPT); thân cây chưa có địa y, rêu như ảnh |
 | Đèn pin ngoài trời (13: 05, 06, 09, 10) | Có vũng sáng mờ | **Vũng sáng yếu hơn ảnh GPT nhiều.** Ảnh GPT có đèn pin thì nền tối hẳn; ảnh không đèn pin thì nền sáng. Game chỉ có một mức nền. Đã chọn nền sáng (thấy được bóng người từ xa); muốn vũng đèn pin rõ thì phải hạ nền hoặc cho đèn pin mạnh hơn ngoài trời. Chờ chủ dự án chọn |
 | Mặt nhà (11, 12) | Bạc màu, vệt chảy, chân tường bẩn; nhà B mặt sau có đèn đường chiếu | Ảnh GPT có rêu đen dày dưới mái và ban công, ô văng bê tông mục; cửa sổ sáng đèn (không làm: đổi nghĩa truyện) |
 | Mặt đất quanh nhà (12: 03, 05, 06) | Cỏ thấy được | Ảnh GPT có sân bê tông ướt phản chiếu mặt nhà; game là cỏ và gạch lát khô hơn |
@@ -39,7 +39,6 @@ Các khu chưa tới lượt (vườn, sân vận động, cổng, nhà ăn, th�
 
 ## Chưa làm
 
-- **Cây** (bàng, phượng, xà cừ): dựng lại tán lá. Lượt 2.
 - Vết nứt, mảng vá mặt đường; vạch sơn mòn.
 - Sân bê tông ướt quanh giảng đường và nhà thể chất.
 
@@ -49,3 +48,18 @@ Các khu chưa tới lượt (vườn, sân vận động, cổng, nhà ăn, th�
 - Check 0 lỗi (`build/integrator/T275_check.log`).
 - Tắt công tắc: 7 góc trùng ảnh hiện trạng. Phòng 407: 5 góc trùng ảnh R0 đã duyệt.
 - Chưa đo FPS. Chưa chơi thử trong game.
+
+## Lượt 2 (29/11): cây
+
+Xem kỹ ảnh thì cành và thân đã ổn; chỗ lệch là lá. Bàng và xà cừ đã gần ảnh GPT, chỉ cần đổi màu lá. Phượng lệch nhiều nhất nên dựng lại.
+
+| Việc | Cách làm | File |
+|---|---|---|
+| Màu lá mọi cây | Shader lá nhận `look_age`: phần xanh nhạt đi 40% và ngả ô-liu (× 1,05; 1,02; 0,78); hoa giữ màu | `wave3/materials/foliage.gdshader` |
+| Bộ lá phượng mới | Vẽ bằng code: mỗi ô 1–2 tàu lá, lá chét to gấp ba, có khe hở giữa các nhánh. Bộ cũ vẽ lá đúng cỡ thật nên nhìn xa thành một mảng lốm đốm | `leaf_phuong_look.png`, `map_look/r4/make_r4_textures.py`; `W7LeafPhuong.tres` (`look_albedo_tex`) |
+| Cây phượng mới | Dựng bằng Blender: nửa số tấm lá (233 thay cho hơn 360), mỗi tấm nghiêng một kiểu và rủ ở ngọn, thêm tầng lá thưa bên dưới, hoa thành chùm phía trên. Thân, cành, bốn phần (Bark, Leaves, LeavesMid, Far) và vật liệu như cũ; dưới 3 m chỉ có thân | `wave7/tree_phuong_look.glb`, `map_look/r4/build_r4_trees.py` |
+| Đổi cây theo công tắc | `rest_real.gd` dùng file `_look` khi `MapLook.is_on()`; hàm này đọc công tắc cho các cảnh dựng trước khi node `MapLook` sẵn sàng | `campus/rest_real.gd`, `map_look.gd` |
+
+Tắt công tắc: 4 góc có cây trùng ảnh hiện trạng (lệch ≤ 0,004/255).
+
+Kiểm tra lượt 2: full test 1114 đạt / 0 hỏng (log `build/integrator/T275b_p*.log`), check 0 lỗi (`build/integrator/T275b_check.log`).

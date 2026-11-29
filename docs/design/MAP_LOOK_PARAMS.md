@@ -60,6 +60,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | `look_lift` (R4, theo từng vật liệu, mặc định 0) | mặt hướng lên | Sáng thêm theo tỉ lệ. `W7Asphalt` = 0,9 (đường nhựa xám, không đen) |
 | `look_weather` (R4, theo từng vật liệu, mặc định 0) | tường ngoài trời | Bạc màu từng mảng, vệt nước chảy thưa, chân tường bẩn trong 1,3 m trên mặt đất y = −9,9. Đặt 1 cho `W7WallYellow`, `W7WallPale`, `W7Concrete`, `W7Trim`, `F4Exterior` |
 | Cỏ (R4) | `wave3/materials/ground_blend.gdshader` | Nhận `look_age`: cỏ nhạt, ngả ô-liu (× 1,7; 1,6; 1,2) |
+| Lá cây (R4) | `wave3/materials/foliage.gdshader` (mọi cây, bụi, hoa của các đợt) | Nhận `look_age`: phần xanh nhạt đi và ngả ô-liu, hoa giữ màu. Vật liệu có thể kèm bộ lá riêng cho đồ hoạ mới: `look_albedo_tex` + `has_look_tex = true` |
 
 ## 3. Luật cho các đợt R1–R8
 
@@ -73,6 +74,8 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 7. Tường ngoài trời của khu: đặt `shader_parameter/look_weather = 1.0` trong file `.tres` của vật liệu (tường trong nhà để 0).
 8. Trong nhà ở chương 3–4 quá sáng vì sáng nền và "Dawn" của khuôn viên: dùng `ReflectionProbe` kiểu trong nhà có sáng nền riêng cho từng toà, và `light_cull_mask` để "Dawn" không chiếu phần trong nhà. Không hạ sáng nền chung.
 
+9. Mô hình hoặc texture dựng riêng cho đồ hoạ mới đặt tên `<tên cũ>_look` cạnh file cũ và chỉ nạp khi `MapLook.is_on()` (ví dụ `rest_real.gd` với `tree_phuong_look.glb`). File cũ không sửa, để tắt công tắc thì hình như cũ.
+
 ## 4. Việc đã biết cho từng đợt (từ ảnh kiểm R0)
 
 | Đợt | Việc |
@@ -80,7 +83,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | R1 phòng 407 | Phòng giữ ánh sáng riêng (D-113, D-133), chỉ có sàn bóng và trần ố. Làm cho khớp ảnh GPT: sáng hơn, tường vàng, mùng lưới |
 | R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
 | R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
-| R4 ngoài trời | Lượt 1 xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin. Còn: cây (lượt 2), vết nứt mặt đường, sân bê tông ướt |
+| R4 ngoài trời | Xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin, cây phượng. Chưa làm: vết nứt mặt đường, sân bê tông ướt, địa y trên thân cây |
 | R5 vườn, sân, cổng | Đèn vườn (`campus/flicker.gd`) đặt độ mạnh tuyệt đối 0,35 nên không được × 1,3; cột đèn chưa sáng như ảnh. Cỏ sân vận động dùng vật liệu khác nên còn tối. Tường ngoài của cổng, chốt bảo vệ: đặt `look_weather = 1` cho vật liệu của khu |
 | R6, R7 nhà ăn, thư viện | Tường ngoài (`W6Facade*`, `W8Facade*`): đặt `look_weather = 1` |
 | R8 phòng bệnh, CCTV | Phòng bệnh chưa đụng tới. Hành lang trường quay CCTV tối hơn ảnh GPT |
