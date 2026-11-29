@@ -20,6 +20,8 @@ void fragment() {
 	// The grass texture's own tufts break the edge between lawn and dirt.
 	float k = smoothstep(0.35, 0.7, m.r + (texture(grass_albedo, UV * grass_scale * 0.37).g - 0.25) * 0.6);
 	grass = mix(grass, grass * vec3(1.7, 1.6, 1.2), look_age);
+	// T-276 (R5): bare ground is a paler, greyer earth in the pictures.
+	dirt = mix(dirt, mix(dirt, vec3(dot(dirt, vec3(0.299, 0.587, 0.114))), 0.5) * 1.7, look_age);
 	ALBEDO = mix(grass, dirt, k) * (1.0 - 0.35 * m.g);
 	NORMAL_MAP = mix(texture(grass_normal, UV * grass_scale).rgb, texture(dirt_normal, UV * dirt_scale).rgb, k);
 	ROUGHNESS = clamp(mix(0.92, 0.96, k) - 0.5 * m.g, 0.05, 1.0);

@@ -35,7 +35,8 @@ uniform int debug_channel = -1;
 // (surface as built) unless that look is on. They read the same noise in world space, so they need no mask.
 global uniform float look_age;
 global uniform float look_wet;
-// T-275 (R4): how much lighter this surface is in the pictures than its scan (asphalt: grey, not black).
+// T-275 (R4): how much lighter (or, below 0, darker) this material is in the pictures than its scan (asphalt: grey,
+// not black). T-276 (R5): on every face of the material, not only the ones that hold water.
 uniform float look_lift = 0.0;
 // T-275 (R4): 1 on walls that stand in the weather. The pictures have them faded in patches, with dark run-off
 // down from ledges and a dirty foot where rain splashes up from the ground (campus ground level, y = -9.9).
@@ -142,9 +143,10 @@ void fragment() {
 		float damp = smoothstep(0.3, 0.62, pool) * smoothstep(1.0, 0.55, rough);
 		rough = mix(rough, mix(max(rough * 0.5, 0.22), 0.16, damp), look_wet);
 		albedo = mix(albedo, vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), 0.35 * look_wet);
-		albedo *= (1.0 - 0.12 * damp * look_wet) * (1.0 + look_lift * look_wet);
+		albedo *= 1.0 - 0.12 * damp * look_wet;
 		nrm = mix(nrm, vec3(0.5, 0.5, 1.0), damp * 0.65 * look_wet);
 	}
+	albedo *= 1.0 + look_lift * max(look_age, look_wet);
 	if (debug_channel >= 0) {
 		albedo = vec3(m[debug_channel]);
 	}

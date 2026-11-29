@@ -17,6 +17,7 @@ uniform float inner_wear = 0.4;
 uniform vec3 wear_color : source_color = vec3(0.5, 0.4, 0.35);
 uniform float roughness_value = 0.88;
 uniform float wet_strength = 0.7;
+global uniform float look_age;
 
 void fragment() {
 	vec2 uv = UV * tile;
@@ -36,6 +37,8 @@ void fragment() {
 	float gone = 1.0 - smoothstep(line_wear - 0.08, line_wear + 0.08, nf.g * 0.6 + nb.r * 0.4);
 	base = mix(base, line_color * (0.85 + 0.2 * nf.r), line * (1.0 - gone));
 	float wet = clamp(m.g * wet_strength, 0.0, 1.0);
+	// T-276 (R5): the pictures have the rubber duller and paler (rendering/map_look.gd; 0 unless that look is on).
+	base = mix(base, mix(base, vec3(dot(base, vec3(0.299, 0.587, 0.114))), 0.3) * 0.92, look_age);
 	ALBEDO = base * (1.0 - 0.35 * wet);
 	ROUGHNESS = mix(roughness_value - 0.1 * line, 0.2, wet);
 	NORMAL_MAP = mix(texture(surface_normal, uv).rgb, vec3(0.5, 0.5, 1.0), line * 0.6 + wet * 0.5);
