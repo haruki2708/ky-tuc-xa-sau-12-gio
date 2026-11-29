@@ -1,5 +1,5 @@
 # T-273 — R0: nền ánh sáng và bề mặt theo ảnh GPT, hai khu mẫu
-- Lane: integrator | Trạng thái: **done, merged 29/11 `776e50f4`; full test 1114/0, check 0 lỗi** (lượt 1 26/11; duyệt hình 28/11, D-202; cách sửa A và ảnh kiểm 29/11, D-203) | Model: Mythos 5.2 high (lượt 1), Opus 5.5 (đo FPS).
+- Lane: integrator | Trạng thái: **done, merged 29/11 `42f40ff1`; full test 1114/0, check 0 lỗi** (lượt 1 26/11; duyệt hình 28/11, D-202; cách sửa A và ảnh kiểm 29/11, D-203) | Model: Mythos 5.2 high (lượt 1), Opus 5.5 (đo FPS).
 - Nhánh: `integrator/T-273-map-look`, đã merge vào main.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-201 (làm R0). Kế hoạch: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) đợt R0.
 - Ảnh: `build/graphics/anh_r0/` (không commit). Bảng ba cột *trước | sau | GPT*: `R0_trong_nha.jpg` (20 góc hành lang và nhà vệ sinh tầng 4, chương 1), `R0_ngoai_troi.jpg` (5 góc nhà B mặt ngoài, chương 3).

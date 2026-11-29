@@ -1,6 +1,6 @@
 # Kế hoạch làm lại đồ hoạ toàn map theo 208 ảnh GPT
 
-**Trạng thái:** viết 26/11/2026 (Mythos 5.2). Chủ dự án duyệt 208 ảnh làm đích (D-200), trả lời đủ mục 8 (D-201…D-203). **R0 xong 29/11** ([T-273](../tasks/T-273-map-look-foundation.md), merge `776e50f4`). Thông số chung: [MAP_LOOK_PARAMS.md](MAP_LOOK_PARAMS.md). R1 giao lane B ([T-274](../tasks/T-274-map-look-r1-room407.md)); R4 integrator làm. FPS chỉ đo được chương 1 ([báo cáo](../../tools/reports/T-273-look-fps.md)).
+**Trạng thái:** viết 26/11/2026 (Mythos 5.2). Chủ dự án duyệt 208 ảnh làm đích (D-200), trả lời đủ mục 8 (D-201…D-203). **R0 xong 29/11** ([T-273](../tasks/T-273-map-look-foundation.md), merge `42f40ff1`). Thông số chung: [MAP_LOOK_PARAMS.md](MAP_LOOK_PARAMS.md). R1 giao lane B ([T-274](../tasks/T-274-map-look-r1-room407.md)); R4 integrator làm. FPS chỉ đo được chương 1 ([báo cáo](../../tools/reports/T-273-look-fps.md)).
 
 - Ảnh đích: `build/graphics/anh_gpt/<khu>/<tên>_gpt.png` (208 ảnh, 20 khu, không commit).
 - Ảnh hiện trạng cùng góc máy: `build/graphics/anh_hien_trang/<khu>/<tên>.jpg`, chụp bằng `art_source/graphics_upgrade/realistic_map/atlas/capture_atlas.gd`.
