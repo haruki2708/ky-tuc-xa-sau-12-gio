@@ -407,6 +407,19 @@ Luật như lượt 1: dựng bằng Blender, không tạo mẫu Tripo mới, kh
 Commit, push nhánh, cập nhật Checklist, Handoff "### Lượt 2", README, CREDITS; báo ngắn bằng tiếng Việt kèm dòng RESULT từng test lọc, rồi dừng.
 ```
 
+## 1v. Giao T-274 (viết 29/11/2026, D-203): R1 — phòng 407 theo ảnh GPT, chương 1–4
+**Dán được: T-273 đã merge** (`776e50f4`). Gõ `/clear` (hoặc mở phiên mới), `/model` chọn **Opus 5.5**, effort **xhigh** (D-183; lượt sửa lại lần hai thì **max**), rồi dán:
+```text
+Việc mới cho lane B: T-274 — R1 của kế hoạch đồ hoạ theo ảnh GPT: phòng 407 ở chương 1–4. Đọc docs/tasks/T-274-map-look-r1-room407.md, rồi docs/design/MAP_LOOK_PARAMS.md (bảng thông số R0, bắt buộc) và docs/design/MAP_REALISM_PLAN.md.
+Ở D:\GAME_WORK\lane-b2: git status (giữ thay đổi đang có, báo nếu có), git fetch origin, git switch -c lane-b/T-274-map-look-r1-room407 origin/main, git lfs pull.
+Ảnh không có trong git: chép thư mục 01_phong_407 và 18_phong_407_chuong_4 của D:\GAME_DEMO\build\graphics\anh_gpt, anh_hien_trang và anh_r0 sang D:\GAME_WORK\lane-b2\build\graphics\ cùng tên thư mục, để compare.py đọc được.
+Phiên này CHỈ làm lượt 1 (card mục 4, bước 1–3): chụp 24 góc với -- --look=1 bằng art_source/graphics_upgrade/realistic_map/atlas/capture_atlas.gd (--out=anh_r1), ghép bảng ba cột bằng art_source/graphics_upgrade/map_look/compare.py, bảng khác biệt từng ảnh, góc mẫu ch1_01_tu_cua_vao_den_tuyp (ánh sáng phòng và mùng). Xong thì dừng: integrator duyệt theo ảnh GPT (D-203).
+Mọi thay đổi sau công tắc --look=1 (MapLook.enabled); công tắc tắt thì phòng như main. Không thêm đèn có bóng đổ, không tăng light_size; đèn pin giữ D-133. Không đổi director, UI, âm thanh, luật, lời thoại, game/scenes/main, project.godot, room407_shell.gdshader. Không Tripo mới, không extension Blender, không ảnh AI, không bot, không đo FPS.
+Godot theo luật Lượt Godot (file khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt); máy ít RAM: đóng Blender và Godot khi không dùng. Chỉ chạy test lọc (card mục 5), mỗi bộ lọc chạy trực tiếp dưới 10 phút, rồi git checkout -- game/default_bus_layout.tres. KHÔNG chạy full test và check: integrator chạy khi merge.
+Commit nhỏ "T-274: ...", push nhánh. Không push main, không mở PR. Cập nhật Checklist và Handoff trong card. Không sửa STATUS hay DECISIONS.
+Cuối phiên báo ngắn bằng tiếng Việt: xong gì, nhánh, commit, bảng ba cột ở đâu, dòng RESULT test lọc, có bị chặn không.
+```
+
 ## 2. Prompt giao việc (integrator điền T-xxx)
 ```text
 Việc mới cho lane B: <T-xxx> — đọc docs/tasks/<file card>.md.

@@ -1,0 +1,77 @@
+# Bảng thông số đồ hoạ theo ảnh GPT (R0, dùng cho R1–R8)
+
+Viết 29/11/2026 sau [T-273](../tasks/T-273-map-look-foundation.md) (R0), D-200…D-202. Kế hoạch: [`MAP_REALISM_PLAN.md`](MAP_REALISM_PLAN.md). Mỗi đợt R1–R8 làm theo bảng này để không phải đoán. **Không sửa các file dùng chung ở mục 1**; cần đổi thì báo integrator.
+
+## 1. Đồ hoạ mới nằm ở đâu
+
+| File | Làm gì |
+|---|---|
+| `game/rendering/map_look.gd` (`MapLook`) | Node do `chapter1_main.gd` thêm vào cả bốn chương. Đổi môi trường, đèn, đèn pin, trời, đèn trăng phông, đèn bù cuối hành lang đông. Chỉ chạy khi có `-- --look=1` |
+| `game/rendering/room407_shell.gdshader` | Shader tường, trần, sàn, mặt đường chung của mười đợt trước. Hai biến toàn cục `look_age` (tường, trần ố) và `look_wet` (mặt hướng lên bóng ướt), bằng 0 khi tắt |
+| `game/rendering/night_sky.gdshader` | Trời đêm có mây, dùng lại `noise.png` |
+| `game/project.godot` | Khai báo hai biến toàn cục `look_age`, `look_wet` |
+
+**Công tắc:** mặc định tắt. Bản chơi chưa có đồ hoạ mới cho tới khi chủ dự án cho bật (dự kiến ở R9). Tắt thì hình như cũ (đã so ảnh).
+
+**Xem và chụp:**
+- Xem trong game: `D:\GAME_WORK\xem_do_hoa_moi.bat`.
+- Chụp ảnh: `capture_atlas.gd -- --chapter=N --only=<khu> --look=1 --out=<thư mục dưới build/graphics>`.
+- Ghép bảng ba cột: `python -I art_source/graphics_upgrade/map_look/compare.py <thư mục> <ra.jpg> [lọc]`.
+
+## 2. Thông số đã duyệt (D-202)
+
+### Môi trường
+
+| | Chương 1–2 (chỉ tầng 4) | Chương 3–4 (có khuôn viên) |
+|---|---|---|
+| Sáng nền | 0,10, màu (0,36; 0,42; 0,56) | 0,62, màu (0,40; 0,44; 0,52) |
+| Bão hoà màu | 0,86 | 0,93 |
+
+Chung cho cả hai:
+- SSAO bán kính 1,2, cường độ 2,2, độ mũ 1,6; glow 0,12.
+- Phơi sáng 1,05, điểm trắng 4,0, tương phản 1,1.
+- Trời: `night_sky.gdshader`; sương ảnh hưởng trời 0,25.
+- Phản chiếu màn hình (SSR): **không bật**. Thử rồi, không thấy khác.
+
+### Đèn
+
+| Loại | Màu | Độ mạnh | Tầm | Tắt dần | Bóng |
+|---|---|---|---|---|---|
+| Đèn trắng không bóng đổ (tuýp, bóng tròn; bão hoà màu ≤ 0,34) | pha 85% về (1; 0,98; 0,94) | × 1,3 | × 1,6, nhưng **dừng trước phòng 407** | 1,2 | `light_size` 0,12 |
+| Đèn trắng có bóng đổ (4 đèn hành lang gần 407, D-104) | như trên | × 1,3 × 1,3 | **giữ nguyên** | 0,7 | giữ bóng cứng, **không bóng mềm** |
+| Đèn có màu (trăng qua cửa sổ, LED) | giữ | giữ | giữ | giữ | giữ |
+| "Dawn" chương 3–4 | (0,72; 0,72; 0,70) | giữ | | | phản chiếu 0,12 |
+| Đèn pin | (1; 0,95; 0,86) | 1,9 | 14 m | 1,25 | góc 34°, viền mềm 2,4 |
+
+Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
+
+**Bỏ qua:**
+- mọi đèn dưới `Room407` (R1 làm);
+- mọi đèn dưới `HospitalRoom` (R8 làm).
+
+### Bề mặt
+
+| | Áp cho | Hiệu ứng |
+|---|---|---|
+| `look_age` | tường, trần sơn (`kind` 0) | Vết loang và vệt chảy dọc theo toạ độ thế giới; trần tối thêm 35%, có mốc |
+| `look_wet` | mọi mặt hướng lên dùng shader này | Độ nhám × 0,5 (tối thiểu 0,22); mảng đọng nước nhám 0,16, sẫm 12%; bớt bão hoà 35% |
+
+## 3. Luật cho các đợt R1–R8
+
+1. **Không thêm đèn có bóng đổ.** Không bật `light_size` cho đèn có bóng. Đây là phần tốn nhất ([báo cáo FPS](../../tools/reports/T-273-look-fps.md)).
+2. Cần sáng hơn ở một chỗ: thêm **đèn không bóng, tầm ngắn**, đặt sao cho không chạm phòng khác. Ví dụ là `MapLookEastFill` ở cuối hành lang đông.
+3. Vật liệu mới của tường, sàn dùng `room407_shell.gdshader` để tự có `look_age` và `look_wet`. Vật liệu `StandardMaterial3D` sẽ không cũ đi và không ướt.
+4. Mỗi đợt chụp mọi góc máy của khu với `--look=1`, ghép bảng ba cột *trước | sau | GPT*, tự chấm từng ảnh (đạt, gần, lệch và lý do).
+5. **Không đo FPS** (D-179, D-202). Nếu cần đo: thời gian khung đo bằng đồng hồ trên máy này dao động mạnh, vì hình đi qua card tích hợp ra màn 120 Hz. Dùng thời gian GPU (`RenderingServer.viewport_get_measured_render_time_gpu`), đo hai chiều. Chủ dự án không được dùng máy trong lúc đo: Godot bị che hoặc thu nhỏ thì ngừng vẽ và số đứng yên.
+6. Script chạy từ dòng lệnh phải `preload("res://rendering/map_look.gd")`: tên lớp `MapLook` chưa có trong bộ nhớ lớp khi chưa mở editor.
+
+## 4. Việc đã biết cho từng đợt (từ ảnh kiểm R0)
+
+| Đợt | Việc |
+|---|---|
+| R1 phòng 407 | Phòng giữ ánh sáng riêng (D-113, D-133), chỉ có sàn bóng và trần ố. Làm cho khớp ảnh GPT: sáng hơn, tường vàng, mùng lưới |
+| R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
+| R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
+| R4 ngoài trời | Đường, sân tối hơn ảnh GPT: đèn đường chưa toả vùng sáng. Cây chưa đổi |
+| R5 vườn, sân, cổng | Đèn vườn (`campus/flicker.gd`) đặt độ mạnh tuyệt đối 0,35 nên không được × 1,3; cột đèn chưa sáng như ảnh. Sân lát còn một mảng bóng trắng nhìn từ tầng 4 |
+| R8 phòng bệnh, CCTV | Phòng bệnh chưa đụng tới. Hành lang trường quay CCTV tối hơn ảnh GPT |

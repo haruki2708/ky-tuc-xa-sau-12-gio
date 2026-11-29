@@ -1,6 +1,6 @@
 # T-273 — R0: nền ánh sáng và bề mặt theo ảnh GPT, hai khu mẫu
-- Lane: integrator | Trạng thái: **đang làm; lượt 1 xong 26/11/2026; chủ dự án duyệt hình 28/11 (D-202); FPS đo dở** | Model: Mythos 5.2 high (lượt 1), Opus 5.5 (đo FPS).
-- Nhánh: `integrator/T-273-map-look` (chưa merge). `D:\GAME_DEMO` đang đứng ở nhánh này.
+- Lane: integrator | Trạng thái: **done, merged 29/11 `776e50f4`; full test 1114/0, check 0 lỗi** (lượt 1 26/11; duyệt hình 28/11, D-202; cách sửa A và ảnh kiểm 29/11, D-203) | Model: Mythos 5.2 high (lượt 1), Opus 5.5 (đo FPS).
+- Nhánh: `integrator/T-273-map-look`, đã merge vào main.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-201 (làm R0). Kế hoạch: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) đợt R0.
 - Ảnh: `build/graphics/anh_r0/` (không commit). Bảng ba cột *trước | sau | GPT*: `R0_trong_nha.jpg` (20 góc hành lang và nhà vệ sinh tầng 4, chương 1), `R0_ngoai_troi.jpg` (5 góc nhà B mặt ngoài, chương 3).
 
@@ -62,3 +62,18 @@ Xem [báo cáo](../../tools/reports/T-273-look-fps.md). Chủ dự án dừng vi
 1. Chủ dự án xem hai bảng ba cột và xem trong game, nói chỗ nào cần đậm hơn, nhạt hơn, tối hơn, sáng hơn.
 2. Lượt 2: sửa theo ý chủ dự án; thêm tấm vết và bong sơn nếu cần; kiểm trạng thái theo truyện; đo FPS; chạy full test và check.
 3. Viết bảng thông số, rồi merge và giao R1.
+
+## Lượt 2 (29/11, D-203)
+
+- **Cách sửa A:** đèn có bóng đổ (4 đèn hành lang gần 407, D-104) giữ tầm cũ và bóng cứng, độ mạnh × 1,3 thêm, tắt dần 0,7.
+- **Đèn bù** `MapLookEastFill`: không bóng, tầm 4,2 m, ở cuối hành lang đông. Không có nó thì khu bàn trực tối hẳn.
+- **Ba sửa sau ảnh kiểm:**
+  - đèn không bóng dừng trước phòng 407 để không lọt sáng qua tường;
+  - phòng bệnh (`HospitalRoom`) giữ ánh sáng riêng tới R8;
+  - `washroom_real.gd` giữ độ sáng kính đèn tuýp như cũ; "Dawn" phản chiếu 0,12 (hết loá trắng sân lát).
+- **Ảnh kiểm** (`build/graphics/anh_r0/`):
+  - phòng 407 chương 1 và 4 không đổi ngoài sàn và trần;
+  - phòng bệnh không đổi;
+  - phòng 401–405 sáng chỉ vì đèn hành lang lọt qua tường, 406 và 408 tối (việc của R2, ghi ở bảng thông số mục 4).
+- **Kiểm tra:** full test 1114 đạt / 0 hỏng (13 phần, log `build/integrator/T273_p*.log`), check 0 lỗi (`build/integrator/T273_check.log`).
+- **Bảng thông số cho R1–R8:** [MAP_LOOK_PARAMS.md](../design/MAP_LOOK_PARAMS.md).
