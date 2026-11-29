@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://assets/models/graphics_pilot/realistic_map/wave3/materials/foliage.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/graphics_pilot/realistic_map/wave7/leaf_phuong.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/graphics_pilot/realistic_map/wave7/leaf_phuong_look.png" id="3"]
 
 [resource]
 resource_name = "W7LeafPhuong"
@@ -11,3 +12,5 @@ shader_parameter/tint = Color(0.82, 0.82, 0.82, 1)
 shader_parameter/roughness_value = 0.85
 shader_parameter/specular_value = 0.04
 shader_parameter/translucency = 0.25
+shader_parameter/look_albedo_tex = ExtResource("3")
+shader_parameter/has_look_tex = true
