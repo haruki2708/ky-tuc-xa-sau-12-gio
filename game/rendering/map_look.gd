@@ -28,6 +28,15 @@ const SCREEN := {"ssao_enabled": true, "ssao_radius": 1.2, "ssao_intensity": 2.2
 const REFLECTIONS := {"ssr_enabled": true, "ssr_max_steps": 48, "ssr_fade_in": 0.15, "ssr_fade_out": 2.0,
 	"ssr_depth_tolerance": 0.3}
 ## Lamps: tubes and bulbs turn from green-white to plain white and reach further.
+## D-202 (owner chose fix A, T-273 FPS report): lamps that cast shadows keep their range and hard shadow. Their
+## shadow maps were most of the cost (range x 1.6 put more in them, a soft shadow samples each point many times).
+## To still light the corridor ends (the duty desk), they shine brighter and fade out later within that range.
+const SHADOWED_ENERGY := 1.3
+const SHADOWED_ATTENUATION := 0.7
+## The duty desk lamp is one of them, and the east end of the corridor behind it went dark: one plain lamp there,
+## in Floor4 space, short enough to stay out of room 407 (no shadow, so it costs about nothing).
+const EAST_FILL := {"position": Vector3(42.3, 1.8, 1.8), "omni_range": 4.2, "light_energy": 1.0,
+	"omni_attenuation": 1.2, "light_color": Color(1.0, 0.98, 0.94), "light_specular": 0.3}
 const LAMP_TINT := Color(1.0, 0.98, 0.94)
 const LAMP_TINT_WEIGHT := 0.85
 const LAMP_ENERGY := 1.3
@@ -42,6 +51,8 @@ const LAMP_MAX_SATURATION := 0.34
 ## (no shadow): each indoor wave has to deal with that for its own rooms.
 const DAWN_ENERGY := 1.0
 const DAWN_COLOR := Color(0.72, 0.72, 0.70)
+## Its mirror-like glint on the damp paving reads as white glare over the whole yard: keep only a trace.
+const DAWN_SPECULAR := 0.12
 const SKY_SHADER := preload("res://rendering/night_sky.gdshader")
 const SKY_NOISE := preload("res://assets/textures/graphics_pilot/room407_shell/noise.png")
 ## The phone torch: a bright core with a soft, wide edge (D-133 keeps it no brighter overall).
@@ -52,11 +63,18 @@ const TORCH := {"light_color": Color(1.0, 0.95, 0.86), "light_energy": 1.9, "spo
 const BACKDROP_LAYER := 1 << 10
 const MOON := {"light_color": Color(0.62, 0.68, 0.82), "light_energy": 0.55, "light_specular": 0.1,
 	"rotation_degrees": Vector3(-32, 150, 0)}
-## Room 407 keeps its own lighting (D-113, D-133) until its wave (R1).
-const KEEP_UNDER: Array[StringName] = [&"Room407"]
+## Room 407 keeps its own lighting (D-113, D-133) until its wave (R1); the ending ward keeps its own until R8 (its
+## environment is built late and has none of this look, so brighter lamps would burn it out).
+const KEEP_UNDER: Array[StringName] = [&"Room407", &"HospitalRoom"]
+## D-104: only lamps whose light reaches into room 407 cast shadows to keep it out. A longer reach must stop at the
+## room, or light from an unshadowed lamp would come through its walls.
+const ROOM407_INSIDE := AABB(Vector3(0.1, -0.5, -6.95), Vector3(7.8, 4.0, 6.95))
+const ROOM407_MARGIN := 0.05
 
 static var enabled := false
 static var ssr := false
+## Room 407 inside, in world space, while a scene with it is up (empty size: none).
+static var _room407 := AABB()
 
 
 func _ready() -> void:
@@ -71,12 +89,22 @@ func _ready() -> void:
 		return
 	var scene := get_parent()
 	var world_name := "campus" if scene.has_node("Campus") else "indoor"
+	var room := scene.get_node_or_null("Floor4/Room407") as Node3D
+	_room407 = room.global_transform * ROOM407_INSIDE if room != null else AABB()
 	for world: WorldEnvironment in scene.find_children("*", "WorldEnvironment", true, false):
 		_world(world, world_name)
 	for light: Light3D in scene.find_children("*", "Light3D", true, false):
 		tune_light(light)
 	if world_name == "indoor":
 		_moon(scene)
+	var floor4 := scene.get_node_or_null("Floor4") as Node3D
+	if floor4 != null:
+		var fill := OmniLight3D.new()
+		fill.name = "MapLookEastFill"
+		fill.set_meta(&"map_look", true)
+		for property: String in EAST_FILL:
+			fill.set(property, EAST_FILL[property])
+		floor4.add_child(fill)
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -161,11 +189,24 @@ static func tune_light(light: Light3D) -> void:
 	elif light is DirectionalLight3D:
 		light.light_energy *= DAWN_ENERGY
 		light.light_color = DAWN_COLOR
+		light.light_specular = DAWN_SPECULAR
 	elif light is OmniLight3D and light.light_color.s <= LAMP_MAX_SATURATION:
 		var omni := light as OmniLight3D
 		omni.light_color = omni.light_color.lerp(LAMP_TINT, LAMP_TINT_WEIGHT)
 		omni.light_energy *= LAMP_ENERGY
-		omni.omni_range *= LAMP_RANGE
 		omni.omni_attenuation = LAMP_ATTENUATION
-		omni.light_size = maxf(omni.light_size, LAMP_SIZE)
+		if omni.shadow_enabled:
+			omni.light_energy *= SHADOWED_ENERGY
+			omni.omni_attenuation = SHADOWED_ATTENUATION
+		else:
+			var reach := omni.omni_range * LAMP_RANGE
+			if _room407.has_volume():
+				var to_room := omni.global_position.distance_to(omni.global_position.clamp(_room407.position, _room407.end))
+				reach = maxf(omni.omni_range, minf(reach, to_room - ROOM407_MARGIN))
+			omni.omni_range = reach
+			omni.light_size = maxf(omni.light_size, LAMP_SIZE)
+		# washroom_real.gd scales its tube's glow by light_energy over the energy it saw at start (before this).
+		var holder := omni.get_parent()
+		if holder != null and holder.get("_light") == omni:
+			holder.set("_light_energy", float(holder.get("_light_energy")) * LAMP_ENERGY)
 		omni.light_specular = LAMP_SPECULAR
