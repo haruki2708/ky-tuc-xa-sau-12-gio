@@ -44,6 +44,7 @@ Chung cho cả hai:
 | "Dawn" chương 3–4 | (0,72; 0,72; 0,70) | giữ | | | phản chiếu 0,04 (R4) |
 | Đèn pin (R4) | (1; 0,95; 0,86) | 0,7 | 20 m | 0,25; **trong phòng 407 là 1,25** | góc 34°, viền mềm 2,4 |
 | Đèn đường (R4), một đèn mỗi cột trong 21 cột | (1; 0,94; 0,82) | 3,4 | 22 m | 1,0 | không bóng, phản chiếu 0,25, mờ dần từ 75 m |
+| Đèn vườn (R5), một đèn mỗi cột trong 6 cột | (1; 0,93; 0,80) | 3,4 | 12 m | 1,0 | không bóng, phản chiếu 0,25, mờ dần từ 60 m; đèn nhấp nháy cũ giữ nguyên |
 
 Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 
@@ -57,9 +58,10 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 |---|---|---|
 | `look_age` | tường, trần sơn (`kind` 0) | Vết loang và vệt chảy dọc theo toạ độ thế giới; trần tối thêm 35%, có mốc |
 | `look_wet` | mọi mặt hướng lên dùng shader này | Độ nhám × 0,5 (tối thiểu 0,22); mảng đọng nước nhám 0,16, sẫm 12%; bớt bão hoà 35%. Mặt thô (độ nhám gốc gần 1) ít đọng nước hơn (R4) |
-| `look_lift` (R4, theo từng vật liệu, mặc định 0) | mặt hướng lên | Sáng thêm theo tỉ lệ. `W7Asphalt` = 0,9 (đường nhựa xám, không đen) |
-| `look_weather` (R4, theo từng vật liệu, mặc định 0) | tường ngoài trời | Bạc màu từng mảng, vệt nước chảy thưa, chân tường bẩn trong 1,3 m trên mặt đất y = −9,9. Đặt 1 cho `W7WallYellow`, `W7WallPale`, `W7Concrete`, `W7Trim`, `F4Exterior` |
-| Cỏ (R4) | `wave3/materials/ground_blend.gdshader` | Nhận `look_age`: cỏ nhạt, ngả ô-liu (× 1,7; 1,6; 1,2) |
+| `look_lift` (R4, R5; theo từng vật liệu, mặc định 0) | mọi mặt của vật liệu | Sáng thêm theo tỉ lệ, số âm là sẫm lại. `W7Asphalt` 0,9; `W4StandConcrete` 0,8; `W4Pillar` 0,6; `W5CourtPavers` −0,35 |
+| `look_weather` (R4, theo từng vật liệu, mặc định 0) | tường ngoài trời | Bạc màu từng mảng, vệt nước chảy thưa, chân tường bẩn trong 1,3 m trên mặt đất y = −9,9. Đặt 1 cho `W7WallYellow`, `W7WallPale`, `W7Concrete`, `W7Trim`, `F4Exterior`; R5 thêm `W3Kerb`, `W4StandConcrete`, `W4Pillar`, `W5Plaster`, `W5BoothYellow` |
+| Cỏ, đất (R4, R5) | `wave3/materials/ground_blend.gdshader` | Nhận `look_age`: cỏ nhạt, ngả ô-liu (× 1,7; 1,6; 1,2); đất nhạt và xám hơn (× 1,7, bớt bão hoà 50%) |
+| Cỏ sân, đường chạy (R5) | `wave4/materials/pitch.gdshader`, `track.gdshader` | Cỏ sân × (2,4; 2,2; 1,6); đường chạy bớt bão hoà 30%, sẫm 8% |
 | Lá cây (R4) | `wave3/materials/foliage.gdshader` (mọi cây, bụi, hoa của các đợt) | Nhận `look_age`: phần xanh nhạt đi và ngả ô-liu, hoa giữ màu. Vật liệu có thể kèm bộ lá riêng cho đồ hoạ mới: `look_albedo_tex` + `has_look_tex = true` |
 
 ## 3. Luật cho các đợt R1–R8
@@ -84,6 +86,6 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
 | R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
 | R4 ngoài trời | Xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin, cây phượng. Chưa làm: vết nứt mặt đường, sân bê tông ướt, địa y trên thân cây |
-| R5 vườn, sân, cổng | Đèn vườn (`campus/flicker.gd`) đặt độ mạnh tuyệt đối 0,35 nên không được × 1,3; cột đèn chưa sáng như ảnh. Cỏ sân vận động dùng vật liệu khác nên còn tối. Tường ngoài của cổng, chốt bảo vệ: đặt `look_weather = 1` cho vật liệu của khu |
+| R5 vườn, sân, cổng | Xong ([T-276](../tasks/T-276-map-look-r5-garden-stadium-gate.md)): đèn vườn, bồn hoa, cỏ sân, khán đài, tường cổng, sân lát. Chưa làm: sân vận động vẫn tối hơn ảnh GPT (không có nguồn sáng trước khi đèn pha bật theo truyện), mái tôn gỉ, cây bằng lăng và hoa sứ |
 | R6, R7 nhà ăn, thư viện | Tường ngoài (`W6Facade*`, `W8Facade*`): đặt `look_weather = 1` |
 | R8 phòng bệnh, CCTV | Phòng bệnh chưa đụng tới. Hành lang trường quay CCTV tối hơn ảnh GPT |
