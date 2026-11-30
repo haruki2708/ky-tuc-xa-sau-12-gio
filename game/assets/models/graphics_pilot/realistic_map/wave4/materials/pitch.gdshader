@@ -12,6 +12,9 @@ uniform vec3 line_color : source_color = vec3(0.72, 0.72, 0.68);
 uniform float line_wear = 0.3;
 uniform vec2 centre = vec2(198.0, 166.0);
 uniform vec2 half_size = vec2(48.0, 29.0);
+// T-276 (R5): the look of the reference pictures (rendering/map_look.gd), 0 unless that look is on: a paler,
+// drier olive pitch (as the lawns in wave 3's ground_blend).
+global uniform float look_age;
 
 float seg(vec2 p, vec2 a, vec2 b) {
 	vec2 pa = p - a, ba = b - a;
@@ -62,6 +65,7 @@ void fragment() {
 	albedo = mix(albedo, line_color * (0.75 + 0.25 * grass.g * 3.0), line);
 	float rough = 0.93;
 	float wet = clamp(m.g * 0.5, 0.0, 1.0);
+	albedo = mix(albedo, albedo * vec3(2.4, 2.2, 1.6), look_age);
 	ALBEDO = albedo * (1.0 - 0.3 * wet);
 	ROUGHNESS = mix(rough, 0.4, wet);
 	NORMAL_MAP = nrm;

@@ -77,6 +77,12 @@ const POST_LIGHT := {"light_color": Color(1.0, 0.94, 0.82), "light_energy": 3.4,
 	"distance_fade_begin": 75.0, "distance_fade_length": 25.0}
 ## An existing light this close (in plan) to a post is that post's light.
 const POST_TAKEN := 4.0
+## T-276 (R5): the six garden lamp posts. The scene has a dim flickering light in each globe (campus/flicker.gd,
+## energy 0.35, range 5 m); the pictures have a steady pool under every post. One plain lamp at each globe; the
+## flicker stays on top of it.
+const GARDEN_LIGHT := {"light_color": Color(1.0, 0.93, 0.80), "light_energy": 3.4, "omni_range": 12.0,
+	"omni_attenuation": 1.0, "light_specular": 0.25, "shadow_enabled": false, "distance_fade_enabled": true,
+	"distance_fade_begin": 60.0, "distance_fade_length": 20.0}
 ## Chapters 1-2 see the garden and house A from floor 4 as a backdrop that only ambient light reached. With the
 ## night ambient it would be black: a moon that lights the backdrop alone (its own render layer) keeps it.
 const BACKDROP_LAYER := 1 << 10
@@ -130,6 +136,7 @@ func _ready() -> void:
 		_moon(scene)
 	else:
 		_street_lights(scene)
+		_garden_lights(scene)
 	var floor4 := scene.get_node_or_null("Floor4") as Node3D
 	if floor4 != null:
 		var fill := OmniLight3D.new()
@@ -162,6 +169,22 @@ func _exit_tree() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is Light3D:
 		tune_light.call_deferred(node)
+
+
+func _garden_lights(scene: Node) -> void:
+	var garden := scene.get_node_or_null("Campus/Garden")
+	if garden == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "MapLookGardenLights"
+	add_child(holder)
+	for globe: OmniLight3D in garden.find_children("Flicker*", "OmniLight3D", false, false):
+		var lamp := OmniLight3D.new()
+		lamp.set_meta(&"map_look", true)
+		holder.add_child(lamp)
+		for property: String in GARDEN_LIGHT:
+			lamp.set(property, GARDEN_LIGHT[property])
+		lamp.global_position = globe.global_position
 
 
 func _street_lights(scene: Node) -> void:
