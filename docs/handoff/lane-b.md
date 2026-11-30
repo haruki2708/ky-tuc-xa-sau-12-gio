@@ -408,7 +408,7 @@ Commit, push nhánh, cập nhật Checklist, Handoff "### Lượt 2", README, CR
 ```
 
 ## 1v. Giao T-274 (viết 29/11/2026, D-203): R1 — phòng 407 theo ảnh GPT, chương 1–4
-**Dán được: T-273 đã merge** (`42f40ff1`). Gõ `/clear` (hoặc mở phiên mới), `/model` chọn **Opus 5.5**, effort **xhigh** (D-183; lượt sửa lại lần hai thì **max**), rồi dán:
+**Dán được: T-273 đã merge** (`42f40ff1`); R4 và R5 cũng đã ở main (`3f99b4ca`, `69085cc9`). Chủ dự án cho làm 01/12. Gõ `/clear` (hoặc mở phiên mới), `/model` chọn **Opus 5.5**, effort **xhigh** (D-183; lượt sửa lại lần hai thì **max**), rồi dán:
 ```text
 Việc mới cho lane B: T-274 — R1 của kế hoạch đồ hoạ theo ảnh GPT: phòng 407 ở chương 1–4. Đọc docs/tasks/T-274-map-look-r1-room407.md, rồi docs/design/MAP_LOOK_PARAMS.md (bảng thông số R0, bắt buộc) và docs/design/MAP_REALISM_PLAN.md.
 Ở D:\GAME_WORK\lane-b2: git status (giữ thay đổi đang có, báo nếu có), git fetch origin, git switch -c lane-b/T-274-map-look-r1-room407 origin/main, git lfs pull.
