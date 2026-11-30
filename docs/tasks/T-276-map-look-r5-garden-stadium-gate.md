@@ -34,7 +34,7 @@ Tắt công tắc: chụp lại 6 góc. 5 góc trùng ảnh hiện trạng (lệ
 
 ## Chưa làm
 
-- Sân vận động sáng như ảnh GPT: cần nguồn sáng, tức là quyết định của chủ dự án (xem câu hỏi khi báo cáo).
+- Sân vận động sáng như ảnh GPT: **không làm.** Chủ dự án chọn giữ tối (D-204, 01/12): sân tối cho tới khi đèn pha bật theo truyện.
 - Gạch lát vườn nâu ấm hơn; mái tôn khán đài gỉ; đất dưới khán đài.
 - Cây bằng lăng, hoa sứ của vườn.
 
