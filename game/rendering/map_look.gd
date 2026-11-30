@@ -128,6 +128,9 @@ func _ready() -> void:
 	var world_name := "campus" if scene.has_node("Campus") else "indoor"
 	var room := scene.get_node_or_null("Floor4/Room407") as Node3D
 	_room407 = room.global_transform * ROOM407_INSIDE if room != null else AABB()
+	# T-274 (R1): chapter 4's room is messier (room407_look.gd; loaded here because that script preloads this one).
+	if room != null and scene.has_node("Chapter4Director"):
+		(load("res://scenes/levels/room407/room407_look.gd") as GDScript).call("ch4_mess", room)
 	for world: WorldEnvironment in scene.find_children("*", "WorldEnvironment", true, false):
 		_world(world, world_name)
 	for light: Light3D in scene.find_children("*", "Light3D", true, false):

@@ -2,6 +2,8 @@ extends Node3D
 ## Environment APIs only. No rules, damage, death or puzzle decisions.
 
 const SURFACE := preload("res://rendering/room407_surface.gdshader")
+## T-274 (R1): the room in the look of the reference pictures, only while MapLook is on (room407_look.gd).
+const LOOK := preload("res://scenes/levels/room407/room407_look.gd")
 var blood_stage: int = 0
 var slashed_amount: float = 0.0
 var _drip_time: float = 0.0
@@ -108,6 +110,11 @@ var _environment: Environment
 var _torch: SpotLight3D
 var _mirrors: Array[Node3D] = []
 var _fan_rotor: Node3D
+## T-274: MapLook is on; the tube level the room lighting was last set for; the balcony lamps [night, spill, spill].
+var _look := false
+var _bath_color := Color.WHITE
+var _tube_level := 0.0
+var _balcony_lights: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
@@ -292,6 +299,18 @@ func _furnish() -> void:
 		$Room407MainLight.set(property, TUBE_LIGHT[property])
 	for path: String in NIGHT_LIGHTS:
 		(get_node(path) as Light3D).light_energy = NIGHT_LIGHTS[path]
+	_look = LOOK.is_on()
+	if _look:
+		_bath_color = ($Extension/BathLight as Light3D).light_color
+		for property: String in LOOK.TUBE_LIGHT:
+			$Room407MainLight.set(property, LOOK.TUBE_LIGHT[property])
+		LOOK.nets(self)
+		LOOK.painted_steel(self)
+		if shell_t222:
+			LOOK.shell()
+		if shell_t222:
+			_balcony_lights = LOOK.balcony_lights(self, _furnished)
+			LOOK.outside_glow(_furnished)
 	for prop_name: String in MIRROR_GLASS:
 		_hang_mirror(props.get_node(prop_name), MIRROR_GLASS[prop_name])
 
@@ -401,6 +420,7 @@ func _blend_room_lighting(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var inside := camera != null and INSIDE.has_point(to_local(camera.global_position))
 	var weight := move_toward(_inside_weight, 1.0 if inside else 0.0, delta / BLEND_TIME)
+	var level := LOOK.tube_level($Room407MainLight as OmniLight3D) if _look else 0.0
 	var world := get_viewport().find_world_3d()
 	var environment := world.environment if world else null
 	var torch := camera.find_child("Flashlight", true, false) as SpotLight3D if camera else null
@@ -408,15 +428,21 @@ func _blend_room_lighting(delta: float) -> void:
 		_apply_room_lighting(0.0)
 		_environment = environment
 		_torch = torch
-	elif weight == _inside_weight:
+	elif weight == _inside_weight and level == _tube_level:
 		return
 	_inside_weight = weight
+	if level != _tube_level:
+		_tube_level = level
+		($Extension/BathLight as Light3D).light_energy = lerpf(NIGHT_LIGHTS["Extension/BathLight"], LOOK.BATH_LIT, level)
+		($Extension/BathLight as Light3D).light_color = _bath_color.lerp(LOOK.BATH_COLOR, level)
+		for index in range(1, _balcony_lights.size()):
+			_balcony_lights[index].light_energy = LOOK.BALCONY_SPILL_LIT * level
 	_apply_room_lighting(weight)
 
 
 func _apply_room_lighting(weight: float) -> void:
 	if is_instance_valid(_environment):
-		_blend(_environment, ROOM_ENVIRONMENT, weight)
+		_blend(_environment, LOOK.environment(ROOM_ENVIRONMENT, _tube_level) if _look else ROOM_ENVIRONMENT, weight)
 		var room := weight > 0.5
 		_environment.ssao_enabled = room or _environment.get_meta(&"outside_ssao")
 		_environment.ssao_radius = 0.35 if room else _environment.get_meta(&"outside_ssao_radius")
