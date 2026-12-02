@@ -65,6 +65,9 @@ const TORCH := {"light_color": Color(1.0, 0.95, 0.86), "light_energy": 0.7, "spo
 ## Room 407 blends the torch to its own values at the door (room407.gd ROOM_TORCH, D-133) but leaves the fall-off
 ## alone: inside it the torch keeps the fall-off the owner approved with R0, over the same 0.35 s.
 const TORCH_ROOM407_ATTENUATION := 1.25
+## D-207 (owner, 03/12/2026): TORCH is the outdoor torch of chapters 3-4. In the indoor world (chapters 1-2, all on
+## floor 4) the phone torch keeps its own values (D-133): its round pool on the walls is what the reference pictures
+## show, and TORCH's wide, flat beam lost it. Room 407 still blends to TORCH_ROOM407_ATTENUATION inside.
 const TORCH_BLEND_TIME := 0.35
 ## T-275 (R4): every street light post lights the road, the verge and the trees under it, as in the pictures
 ## (the scenes lit 6 of the 21 posts, orange). One plain lamp per post at its glass (lamp_steel.glb: 7.07 m up,
@@ -112,6 +115,8 @@ static var ssr := false
 static var _args_read := false
 ## Room 407 inside, in world space, while a scene with it is up (empty size: none).
 static var _room407 := AABB()
+## D-207: the scene is the indoor world (chapters 1-2): the torch is not retuned.
+static var _indoor := false
 ## T-277 (R2): every room box on floor 4 (407 and 401-406, 408) in world space for tune_light's reach clamp.
 static var _room_boxes: Array[AABB] = []
 var _torch_room_weight := 0.0
@@ -139,6 +144,7 @@ func _ready() -> void:
 		return
 	var scene := get_parent()
 	var world_name := "campus" if scene.has_node("Campus") else "indoor"
+	_indoor = world_name == "indoor"
 	var floor4 := scene.get_node_or_null("Floor4") as Node3D
 	var room := scene.get_node_or_null("Floor4/Room407") as Node3D
 	_room407 = room.global_transform * ROOM407_INSIDE if room != null else AABB()
@@ -179,10 +185,15 @@ func _process(delta: float) -> void:
 		return
 	var inside := _room407.has_point(camera.global_position)
 	_torch_room_weight = move_toward(_torch_room_weight, 1.0 if inside else 0.0, delta / TORCH_BLEND_TIME)
-	torch.spot_attenuation = lerpf(TORCH.spot_attenuation, TORCH_ROOM407_ATTENUATION, _torch_room_weight)
+	# Outside the room: TORCH outdoors; indoors (D-207) the torch's own fall-off, kept the first time it is seen.
+	if not torch.has_meta(&"map_look_attenuation"):
+		torch.set_meta(&"map_look_attenuation", TORCH.spot_attenuation if not _indoor else torch.spot_attenuation)
+	var outside := float(torch.get_meta(&"map_look_attenuation"))
+	torch.spot_attenuation = lerpf(outside, TORCH_ROOM407_ATTENUATION, _torch_room_weight)
 
 
 func _exit_tree() -> void:
+	_indoor = false
 	RenderingServer.global_shader_parameter_set(&"look_age", 0.0)
 	RenderingServer.global_shader_parameter_set(&"look_wet", 0.0)
 
@@ -310,8 +321,9 @@ static func tune_light(light: Light3D) -> void:
 		node = node.get_parent()
 	light.set_meta(&"map_look", true)
 	if light is SpotLight3D and light.name == &"Flashlight":
-		for property: String in TORCH:
-			light.set(property, TORCH[property])
+		if not _indoor:
+			for property: String in TORCH:
+				light.set(property, TORCH[property])
 	elif light is DirectionalLight3D:
 		light.light_energy *= DAWN_ENERGY
 		light.light_color = DAWN_COLOR
