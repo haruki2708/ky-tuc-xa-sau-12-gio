@@ -8,6 +8,8 @@ const DRAWN_BY_FURNISHED_ROOM: Array[String] = ["Corridor/RoomPartition_38/Mesh"
 ## D-133 (owner: no handle on the door into 407): the Tripo levers were 10 cm, small and dark in the
 ## corridor wall's 20 cm recess; a main door's 14 cm lever shows from the corridor.
 const LEVER_SCALE := 1.4
+## T-277 (R2): floor 4 outside room 407 in the reference-picture look, only while MapLook is on (floor4_look.gd).
+const LOOK := preload("res://scenes/levels/floor4/floor4_look.gd")
 ## T-237 (D-148): the corridor in room 407's style (corridor_shell.gd) over the PS1 one, in every chapter. Off
 ## only to compare with the PS1 corridor (tests, the T-229 survey): set it before the floor enters the tree.
 @export var upgraded_corridor := true
@@ -22,6 +24,8 @@ func _ready() -> void:
 		Floor4CorridorShell.build(self)
 	if upgraded_rooms:
 		Floor4Rooms.build(self)
+	if LOOK.is_on():
+		LOOK.apply(self)
 	sync_door_anchor()
 
 
