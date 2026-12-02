@@ -66,8 +66,9 @@ const TORCH := {"light_color": Color(1.0, 0.95, 0.86), "light_energy": 0.7, "spo
 ## alone: inside it the torch keeps the fall-off the owner approved with R0, over the same 0.35 s.
 const TORCH_ROOM407_ATTENUATION := 1.25
 ## D-207 (owner, 03/12/2026): TORCH is the outdoor torch of chapters 3-4. In the indoor world (chapters 1-2, all on
-## floor 4) the phone torch keeps its own values (D-133): its round pool on the walls is what the reference pictures
-## show, and TORCH's wide, flat beam lost it. Room 407 still blends to TORCH_ROOM407_ATTENUATION inside.
+## floor 4) the phone torch keeps its own beam (D-133): its round pool on the walls is what the reference pictures
+## show, and TORCH's wide, flat beam lost it. Only TORCH's warm colour is used there (as in the pictures, and as room
+## 407 was approved with in R1). Room 407 still blends to TORCH_ROOM407_ATTENUATION inside.
 const TORCH_BLEND_TIME := 0.35
 ## T-275 (R4): every street light post lights the road, the verge and the trees under it, as in the pictures
 ## (the scenes lit 6 of the 21 posts, orange). One plain lamp per post at its glass (lamp_steel.glb: 7.07 m up,
@@ -321,7 +322,9 @@ static func tune_light(light: Light3D) -> void:
 		node = node.get_parent()
 	light.set_meta(&"map_look", true)
 	if light is SpotLight3D and light.name == &"Flashlight":
-		if not _indoor:
+		if _indoor:
+			light.light_color = TORCH.light_color
+		else:
 			for property: String in TORCH:
 				light.set(property, TORCH[property])
 	elif light is DirectionalLight3D:
