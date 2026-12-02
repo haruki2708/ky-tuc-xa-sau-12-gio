@@ -1,5 +1,6 @@
 # T-274 — R1: phòng 407 theo ảnh GPT (chương 1–4)
-- Lane: B | Trạng thái: **chưa giao** (viết 29/11/2026, sau khi T-273 merge) | Agent: tài khoản Claude lane B, `D:\GAME_WORK\lane-b2`. Chủ dự án tự dán prompt (`lane-b.md` mục 1v).
+- Lane: **integrator** (chủ dự án 01/12: "bạn làm giúp tôi việc của lane b", rồi "làm R1"; thẻ viết cho lane B) | Trạng thái: **TRANG_THAI** | Model: Mythos 5.2 high, phần cuối Opus 5.5.
+- Nhánh: `integrator/T-274-map-look-r1-room407`. Làm một mạch (không dừng sau góc mẫu như thẻ viết cho lane B).
 - **Model (D-183):** lane B **Opus 5.5, effort xhigh**. Lượt nào bị trả sửa hai lần vì cùng một lỗi thì lượt sửa dùng **max**. Phần của integrator (review, full test + check, merge): Opus 5.5 hoặc Mythos 5.2 high.
 - Nhánh: `lane-b/T-274-map-look-r1-room407` từ `origin/main` **sau khi T-273 merge** (main đã có `game/rendering/map_look.gd`).
 - Quyết định nền:
@@ -67,8 +68,56 @@ Không sửa: director, UI, âm thanh, luật, lời thoại, `game/scenes/main/
 - **Không chạy full test và check**: integrator chạy khi merge.
 
 ## Checklist
-- [ ] Lượt 1: khảo sát, góc mẫu, dừng chờ integrator
-- [ ] Lượt 2: đủ 24 góc, so công tắc tắt, trạng thái đèn theo truyện, test lọc
+- [x] Khảo sát 24 góc, bảng ba cột
+- [x] Ánh sáng phòng, mùng, tường và trần, tủ sắt, nhà tắm, ban công, đồ bừa chương 4
+- [x] Chụp lại 24 góc (bật), 10 góc (tắt) so với main
+- [x] Test mới `test_t274_*`, test lọc, full test, check
 
-## Handoff
-(lane B điền)
+## Handoff (integrator, 01/12/2026)
+
+Mọi thay đổi nằm sau `-- --look=1`. Code mới gom trong `game/scenes/levels/room407/room407_look.gd`; `room407.gd` chỉ gọi nó khi `MapLook.is_on()`.
+
+| Việc | Cách làm | Ở đâu |
+|---|---|---|
+| **Ánh sáng khi đèn tuýp bật** | Đèn tuýp trắng ấm (1; 0,96; 0,86) thay ánh xanh lá, tắt dần 0,8, phản chiếu 0,06 (hết vệt chói trên sàn). Thêm "ánh sáng hắt" của tường: sáng nền trong phòng (0,96; 0,90; 0,76) mạnh 0,3, tắt sương; **đi theo mức sáng của đèn tuýp**, nên đèn nhấp nháy, cúp điện, đèn chết theo truyện kéo nó theo | `TUBE_LIGHT`, `TUBE_BOUNCE`, `room407.gd` `_blend_room_lighting` |
+| **Phòng tối** (đèn tuýp tắt) | Giữ nguyên như đã duyệt: D-113 (gần như đen), đèn pin D-133 và R0 | `environment()` trả về `ROOM_ENVIRONMENT` khi đèn tắt |
+| **Nhà tắm** | Bóng đèn nhà tắm sáng 0,5 khi đèn tuýp bật (0,06 khi tắt như cũ) | `BATH_LIT` |
+| **Ban công** | Mọi thứ ngoài ban công (vỏ, quần áo phơi, vòi) chuyển sang lớp hiển thị riêng (lớp 12). Ba đèn không bóng chỉ chiếu lớp này: ánh trời (luôn sáng, 0,26) và hai đèn hắt từ phòng ở hai đầu (0,9 khi đèn tuýp bật, tắt theo đèn tuýp). Dãy nhà phía sau tự sáng mờ (0,04–0,08), không bị sương nuốt | `balcony_lights()`, `outside_glow()` |
+| **Mùng** | Shader mới: vải tuyn gần trong suốt khi nhìn thẳng, trắng hơn ở chỗ nhìn xiên, nếp gấp dọc có lồi thật 1,2 cm. Thay vật liệu "tấm kính mờ" của glTF; viền vải giữ nguyên | `game/rendering/room407_net_look.gdshader`, `nets()` |
+| **Tủ sắt** | Bản quét để kim loại 100% nên chỉ phản chiếu trời tối, thành đen. Đặt 0,25 (sắt sơn) | `painted_steel()` |
+| **Tường, trần** | Vật liệu vỏ phòng cũ hơn: bong sơn 1,5, ố 2,0, bẩn 2,0, mốc 1,6 (tường); tường ngoài ban công thêm `look_weather` | `SHELL`, `shell()` |
+| **Chương 4** | Bảy món bừa trên sàn (hai đống quần áo, chăn, hai áo, khăn, sách), dùng lại mô hình sẵn có; chỉ hình, không va chạm, không đèn; tránh chỗ chương 4 ném chăn nệm (`slat_visual.gd` `LANDING`), chiếu, cánh cửa, ba chỗ tìm | `CH4_MESS`, `ch4_mess()`; `map_look.gd` gọi khi cảnh có `Chapter4Director` |
+
+`map_look.gd`: chỉ thêm 3 dòng gọi `ch4_mess` cho chương 4. `KEEP_UNDER` giữ `Room407`: đèn của phòng vẫn không bị phần đèn chung của R0 đụng tới, phòng tự đặt giá trị riêng.
+
+Không thêm đèn có bóng đổ, không tăng `light_size`, không đổi đèn pin.
+
+### Tắt công tắc
+
+Chụp 10 góc (8 góc chương 1, 2 góc chương 4) trên main và trên nhánh này, cùng công tắc tắt. 3 góc trùng hoàn toàn. 7 góc lệch 0,04–0,98/255, đều ở vùng có quạt trần đang quay; chụp hai lần cùng code nhánh này thì cùng các góc đó lệch 0,03–1,15/255. Tức là lệch do quạt quay, không do R1. Luật "dưới 0,1/255" của thẻ chỉ đo được ở góc không có quạt.
+
+### So với ảnh GPT (integrator tự chấm)
+
+| Góc | Chấm | Ghi chú |
+|---|---|---|
+| ch1 01–10, đèn tuýp | **Gần** | Phòng sáng đều, tường vàng kem, trần sáng, góc không đen; mùng trắng thấy được giường bên trong; tủ xám. Còn lệch: ảnh GPT bong vữa thành mảng lớn hơn, sàn bóng ướt hơn; mùng còn hơi mờ, có vệt dọc |
+| ch1 01–10, đèn pin | Giữ như đã duyệt | Ảnh GPT không có bản đèn pin cho các góc này |
+| ch1 11–12 nhà tắm, đèn pin | **Gần** | Ảnh GPT có mốc đen ở phần tường trên |
+| ch1 13 ban công, đèn tuýp | **Gần** | Ban công sáng, quần áo phơi thấy rõ. Ảnh GPT có thêm một đèn tuýp trên trần ban công (game không có đèn này; không thêm vì đổi bố cục) |
+| ch1 14 nhìn ra ngoài | **Lệch** | Dãy nhà phía sau còn tối hơn ảnh GPT nhiều; ảnh GPT thấy rõ ban công, cửa sổ sáng |
+| ch1 15 mặt sau nhà B | **Lệch** | Tường ngoài ban công ngả xám; ảnh GPT vàng có rêu xanh |
+| ch1 16 cửa 407 từ hành lang | Không đổi | Thuộc hành lang (R2) |
+| ch4 01–07 | **Gần**, thiếu đồ bừa | Có quần áo, chăn, sách trên sàn. Ảnh GPT bừa hơn nhiều: nệm, giấy khắp sàn, vạt giường đã lật (ảnh GPT vẽ phòng sau khi tìm; ảnh game chụp trước) |
+| ch4 08 cửa tây nhà ăn | Không đổi | Không thuộc phòng 407 (R6) |
+
+Bảng ba cột: `build/graphics/anh_r1/R1_phong_407_ch1.jpg` (25 dòng), `R1_phong_407_ch4.jpg` (8 dòng).
+
+### Chưa làm
+
+- Dãy nhà và tường ngoài nhìn từ ban công (ch1 14, 15).
+- Bong vữa thành mảng lớn như ảnh GPT (cần texture mới).
+- Đồ bừa chương 4 nhiều hơn (giấy rải sàn).
+
+### Kiểm tra
+
+KIEM_TRA
