@@ -100,8 +100,108 @@ Remove-Item -Recurse -Force game\_probe_tmp
 - Không tắt tiến trình Godot của người khác.
 
 ## Checklist
-- [ ] Lượt 1: khảo sát 35 góc, bảng khác biệt, góc mẫu 401, dừng chờ integrator
+- [x] Lượt 1: khảo sát 35 góc, bảng khác biệt, góc mẫu 401, dừng chờ integrator
 - [ ] Lượt 2: đủ mục 1, chụp lại (bật và tắt), kiểm trạng thái đèn, test lọc
 
 ## Handoff
-(lane B điền)
+
+### Lượt 1 (lane B, 03/12/2026 — chờ integrator duyệt góc mẫu 401)
+
+#### 1. Đã làm
+- Chép đủ 35 ảnh từ `D:\GAME_DEMO\build\graphics\{anh_gpt,anh_hien_trang,anh_r0}` cho 3 khu `02_tang_4_hanh_lang` (13), `03_tang_4_nha_ve_sinh` (7), `04_tang_4_cac_phong_khac` (15).
+- Chạy `godot --headless --import` để cập nhật class cache sau khi tách nhánh từ `origin/main`; chụp sạch 35 góc nền với `-- --look=1` (0 thiếu, VRAM 1200–1226 MB) và ghép 3 bảng ba cột khảo sát:
+  - `build/graphics/anh_r2/R2_hanh_lang.jpg` (13 dòng)
+  - `build/graphics/anh_r2/R2_nha_ve_sinh.jpg` (7 dòng)
+  - `build/graphics/anh_r2/R2_cac_phong_khac.jpg` (15 dòng)
+- Làm góc mẫu `04_tang_4_cac_phong_khac/ch1_02_phong_401` (toàn bộ sau công tắc `-- --look=1`), ghép bảng ba cột:
+  - `build/graphics/anh_r2/R2_mau_401.jpg` (1 dòng góc mẫu `ch1_02_phong_401_den_pin`)
+  - `build/graphics/anh_r2/R2_mau_401_check.jpg` (4 dòng kiểm phụ quanh 401: `01_cua_401_tu_hanh_lang`, `02_phong_401`, `03_phong_401_nhin_nguoc`, `04_nha_tam_401`)
+
+#### 2. Kỹ thuật đã áp dụng cho góc mẫu 401
+- **Sửa `game/rendering/map_look.gd` (đúng phần mục 2 cho phép):** giữ nguyên `ROOM407_INSIDE`, `ROOM407_MARGIN`, `_room407` (cho phòng 407 và `_process` đèn pin), thêm `FLOOR4_ROOM_BOXES` (7 hộp phòng 401–406, 408 theo `rooms.json`) và `_room_boxes` (gồm cả 407) trong `tune_light`. Lý do: chặn `CorridorLight_401..405` và `WashroomLight` không bị nhân tầm `× 1,6` (từ 4,7 m lên 7,52 m và từ 5,0 m lên 8,0 m) lọt sâu qua tường vào các phòng. Không đổi hằng số nào khác; phòng 407 giữ nguyên như R1.
+- **Lớp hiển thị mới (`game/scenes/levels/floor4/floor4_look.gd`):** dùng lớp **13** (`1 << 12`, `ROOM_LAYER_ODD`) cho phòng 401 ở lượt 1 (lượt 2 dùng xen kẽ lớp 13 cho 401/403/405/408 và lớp **14** `1 << 13` `ROOM_LAYER_EVEN` cho 402/404/406 để hai phòng kề nhau không dùng chung lớp đèn). Không đụng lớp 11 (phông nền) và lớp 12 (ban công 407).
+- **Chặn lọt đèn tuyệt đối không thêm bóng đổ:** ngay cả ở tầm gốc 4,7–5,0 m, `CorridorLight_401` (ở `z = 2,0`) vẫn vươn tới `z = -2,7` và `WashroomLight` (ở `x = 3,0`) vẫn vươn tới `x = 8,0` trong phòng 401. Gỡ `ROOM_LAYERS_MASK` khỏi `light_cull_mask` của các đèn không bóng ở `Corridor` (`CorridorLight_401..405`) và `WashroomLight`, đồng thời đưa lưới `Rooms/Room401/Interior` sang lớp 13 (`Outdoor/BalconyDoor` giữ lớp 1 và bật thêm lớp 13). Không đụng 4 đèn hành lang có bóng đổ gần 407 (`CorridorLight_406..Desk`), `MapLookEastFill`, `Room407` hay đèn pin (đèn pin giữ mask mặc định nên vẫn chiếu lớp 13).
+- **Ánh sáng riêng phòng 401:** thêm 3 đèn không bóng (`shadow_enabled = false`, `light_size = 0`, `light_specular = 0,04`, `light_cull_mask = 1 << 12`) dưới `Rooms/Room401/Interior` (tự tắt khi phòng đóng cửa):
+  - `MapLookRoomFillMain` tại `(8,0; 2,25; -1,40)`: màu `(0,95; 0,94; 0,90)`, năng lượng `0,21`, tầm `5,4 m`, tắt dần `0,72` (đặt trước quạt trần và đầu mùng, dưới trần 0,75 m nên sáng dịu cả trần, quạt và hai giường mà không hắt ngược).
+  - `MapLookRoomFillBack` tại `(7,05; 2,25; -5,40)`: đặt đúng giữa gian bàn học phía tây vách nhà tắm, năng lượng `0,16`, tầm `4,2 m`, tắt dần `0,75`.
+  - `MapLookRoomFillBath` tại `(9,0; 2,25; -5,50)`: đặt giữa nhà tắm, năng lượng `0,14`, tầm `3,2 m`, tắt dần `0,80`.
+- **Vật liệu phòng 401 (chỉ override trên lưới khi bật công tắc, không sửa file `.tres` gốc):**
+  - Mùng: áp `res://rendering/room407_net_look.gdshader` (`tint = (0,76; 0,77; 0,76)`, `base_alpha = 0,10`, `fold_alpha = 0,06`), dịu màu viền vải cotton (`0,68`).
+  - Tủ sắt: bản sao `locker_closed_mat`, `locker_open_mat` với `metallic = 0,25` (theo R1).
+  - Cửa nhà tắm: bản sao `door_bathroom_mat` với màu dịu `(0,82; 0,82; 0,80)`, `roughness >= 0,85` để không cháy trắng dưới đèn pin.
+  - Vỏ phòng: bản sao `F4Wall`, `F4Ceiling`, `F4Floor` (tăng ố/mốc tường trần, hạ `grout_strength = 0,45` để mạch gạch sàn đỡ đen gắt).
+- **Tự chấm góc mẫu `ch1_02_phong_401` sau sửa:** **Gần**. Hết đen trần, quạt trần sáng dịu tự nhiên, mùng vải tuyn trong thấy rõ giường nệm, tủ sắt xám mờ không đen bóng, cửa nhà tắm đọc rõ không cháy sáng, không lọt đèn hành lang, đèn pin vẫn nổi ở tâm phòng; 2 góc phụ `03_phong_401_nhin_nguoc` và `04_nha_tam_401` cũng sáng dịu đúng tinh thần GPT. Còn lệch nhỏ không đổi mesh: nếp rủ tự do của mùng và bong vữa mảng lớn của ảnh GPT.
+
+#### 3. Bảng khác biệt 35 ảnh nền (`--look=1` R0 so với ảnh GPT)
+
+##### Khu `02_tang_4_hanh_lang` (13 ảnh — `R2_hanh_lang.jpg`)
+| Ảnh | Chấm | Khác biệt chính so với ảnh GPT |
+|---|---|---|
+| `ch1_01_hanh_lang_nhin_ve_tay` | **Gần** | Sàn mạch gạch đen gắt và vệt bóng lạnh rời rạc (GPT sàn ấm nâu kem, bóng đều); tường ít vệt chảy dọc và bong vữa chân tường; trần hơi sạch ở giữa, thiếu mảng mốc tối |
+| `ch1_02_hanh_lang_nhin_ve_dong` | **Gần** | Tương tự góc 01: sàn xám lạnh mạch gạch đậm, vệt phản chiếu trắng gắt thay vì vệt ấm; tường và trần cần thêm độ cũ/mốc |
+| `ch1_03_day_cua_phong_den_pin` | **Gần** | Hành lang đoạn 401–405 quá sáng đều (do đèn không bóng nhân tầm `× 1,6`), làm chìm vòng đèn pin; mảng bóng trắng gắt trên sàn phải; xô nhựa hơi chói màu |
+| `ch1_04_do_phoi_den_pin` | **Lệch** | Đồ phơi trắng quá phẳng và chói trên nền trời đen; nhà A và sân phông nền `GardenBackdrop` quá sáng và tương phản cao so với GPT tối dịu; sàn lạnh mạch đậm |
+| `ch1_05_do_hanh_lang_den_pin` | **Lệch** | Tường và sàn quá sáng đều từ đèn hành lang nên gần như không thấy vòng đèn pin trên tường cạnh xô đỏ (GPT vòng đèn pin ấm nổi rõ); sàn loá trắng bên phải |
+| `ch1_06_ban_truc` | **Gần** | Khung cảnh gần; tường và trần quanh bàn trực còn sáng/sạch hơn GPT (giữ nguyên `CorridorLight_Desk` và `MapLookEastFill`, lượt 2 chỉnh vật liệu tường/trần/sàn); sàn xám mạch đen thay vì ấm bóng |
+| `ch1_07_ban_truc_den_pin` | **Gần** | Tương tự góc 06: trần chưa đủ sẫm và mốc, sàn lạnh mạch đậm thiếu phản chiếu ấm dưới bàn trực |
+| `ch1_08_mat_ban_truc_den_pin` | **Lệch** | Sổ trực mở và điện thoại trắng bị cháy sáng (clip trắng hoàn toàn); ghế nhựa đỏ hơi gắt; tường sau bàn quá sáng đều làm chìm quầng đèn bàn và đèn pin |
+| `ch1_09_tuong_ban_truc_den_pin` | **Gần** | Tường và khu bàn trực sáng nhạt hơn GPT (GPT tường vàng sẫm cũ kỹ, trần tối hơn, sàn bóng ấm dọc hành lang); giấy/điện thoại trên bàn bị cháy trắng |
+| `ch1_10_cua_thoat_hiem_den_pin` | **Gần** | (Chương 1 cuối hành lang là tường kín như ảnh GPT.) Sàn xám mạch đen thay vì ấm bóng; tường và trần hơi sáng đều nên vòng đèn pin chưa nổi rõ |
+| `ch1_11_bien_thoat_hiem_den_pin` | **Gần** | Trần và góc tường quá sáng/mịn, thiếu mảng mốc tối đậm trên trần; tâm vòng đèn pin trên tường cuối chưa nổi tương phản như GPT |
+| `ch1_12_nhin_ra_vuon_va_nha_A` | **Lệch** | Phông nền `GardenBackdrop` (chương 1–2): sân lát xanh xám phẳng thiếu vũng sáng vàng ấm quanh cột đèn vườn, nhà A sáng vàng gắt dưới `MapLookMoon`, nền tối không thấy viền cây |
+| `ch1_13_nhin_ra_ngoai_rong` | **Lệch** | Có tấm đồ phơi (`HangingCloth`) rủ ngay trước góc máy (ảnh GPT tự xoá; không dời node gameplay), phía sau cùng vấn đề phông nền `GardenBackdrop` lạnh phẳng như góc 12 |
+
+##### Khu `03_tang_4_nha_ve_sinh` (7 ảnh — `R2_nha_ve_sinh.jpg`)
+| Ảnh | Chấm | Khác biệt chính so với ảnh GPT |
+|---|---|---|
+| `ch1_01_cua_vao_toi` | **Lệch** | Quanh đèn tuýp trần loá vàng đậm (GPT tuýp trắng mát không loá vàng); gạch `WRTiles` ngả xám be chưa xanh ngọc; sàn `WRFloor` lì nâu xám thiếu bóng ướt phản chiếu; mép tường trái lối vào đen kịt |
+| `ch1_02_cua_vao_den_pin` | **Lệch** | Tương tự góc 01: loá vàng quanh tuýp, gạch chưa xanh ngọc, sàn chưa bóng ướt phản chiếu vệt đèn pin (lưu ý GPT vẽ đèn tuýp tắt ở riêng ảnh 02; game giữ trạng thái đèn thật) |
+| `ch1_03_mang_rua_den_pin` | **Lệch** | Gạch ốp tường và máng rửa xám nhạt thiếu sắc xanh ngọc; sàn lì tối; vết rỉ cam trên tường phía trên gương hơi gắt; gương quá sạch (vết ố nước `MirrorStain` quá mờ) |
+| `ch1_04_buong_den_pin` | **Lệch** | Gạch tường ngả trắng xám bám bẩn đen ở chân (GPT gạch xanh ngọc bám rêu nâu ẩm); sàn lì tối không có vũng bóng nước; đèn pin hơi chói trắng trên mảng gạch phải |
+| `ch1_05_guong_den_pin` | **Lệch** | Máng rửa gạch quá tối xám đen; mặt gương quá sạch thiếu vệt ố đọng nước quanh viền như GPT; ảnh phản chiếu tường trên hơi ám cam-vàng gắt |
+| `ch1_06_mang_rua_gan_den_pin` | **Lệch** | Máng rửa tối đen khó đọc viên gạch (GPT gạch xanh ngọc ướt bóng có vệt ố vàng nâu); sàn phải lì tối thiếu độ bóng ướt; gương thiếu ố bẩn viền |
+| `ch1_07_tu_cuoi_nhin_ra_den_pin` | **Lệch** | Trần quanh đèn tuýp cháy sáng vàng nặng; gạch chưa xanh ngọc; phần tường vôi trên sáng sạch hơn GPT; sàn chỉ có đốm bóng nhỏ thay vì mảng bóng ướt rộng |
+
+##### Khu `04_tang_4_cac_phong_khac` (15 ảnh — `R2_cac_phong_khac.jpg`)
+| Ảnh | Chấm | Khác biệt chính so với ảnh GPT |
+|---|---|---|
+| `ch1_01_cua_401_tu_hanh_lang_den_pin` | **Lệch** | Tường hành lang sáng đều quá mức làm chìm vòng đèn pin cạnh cửa 401; sàn bên trái loá trắng gắt; thiếu mảng bẩn chân tường |
+| `ch1_02_phong_401_den_pin` | **Lệch** *(đã làm mẫu ở lượt 1 -> **Gần**)* | Ở R0: lọt đèn hành lang `CorridorLight_401` (và `WashroomLight`) làm **trần đen kịt**, cửa nhà tắm cháy trắng, mùng là hộp kính trắng đục, tủ sắt trái đen bóng kim loại, sàn mạch đen gắt |
+| `ch1_03_phong_401_nhin_nguoc_den_pin` | **Lệch** | Toàn bộ nửa trên, trần, áo treo và khu bàn học tối đen ngoài vòng đèn pin vì phòng không có đèn riêng |
+| `ch1_04_nha_tam_401_den_pin` | **Lệch** | Khung cửa, cánh cửa nhà tắm mở và tường trên trần đen kịt ngoài vòng đèn pin; sàn tối lì |
+| `ch1_05_ban_cong_401_den_pin` | **Lệch** | Lan can, sàn ban công, khăn xanh và cửa kính tối đen ngoài vòng đèn pin; nhà nền ngoài tối xanh với cửa sổ cam hơi gắt (cần fill ánh trời nhẹ ban công ở lượt 2) |
+| `ch1_06_phong_402_den_pin` | **Lệch** | Giống 401 ở R0: lọt đèn hành lang, trần đen kịt, cửa nhà tắm cháy trắng, mùng đục, tủ sắt đen, góc cuối tối |
+| `ch1_07_phong_402_nhin_nguoc_den_pin` | **Lệch** | Gần như đen hoàn toàn (nồi cơm điện, bàn, tường trái, trần, áo treo mất hút) trừ vòng đèn pin nhỏ bên tường phải |
+| `ch1_08_phong_403_den_pin` | **Lệch** | Giống 401–402: lọt đèn hành lang, trần đen kịt, cửa nhà tắm cháy sáng, mùng trắng đục, tủ sắt kim loại |
+| `ch1_09_phong_404_den_pin` | **Lệch** | Giống 401–403: lọt đèn hành lang, trần đen kịt, cửa nhà tắm cháy trắng, mùng đục, tủ sắt đen bên phải |
+| `ch1_10_phong_404_nhin_nguoc_den_pin` | **Lệch** | Đen kịt quanh vòng đèn pin (tường trái, bàn học, laptop, ghế đỏ, trần đều chìm vào đen) |
+| `ch1_11_phong_405_den_pin` | **Lệch** | Lọt đèn hành lang làm trần đen kịt và cửa nhà tắm cháy trắng, tường trên tối, sàn mạch đen lạnh (phòng 405 vốn không có mùng giường trái, giữ nguyên bố cục) |
+| `ch1_12_phong_406_den_pin` | **Lệch** | **Gần như đen hoàn toàn** (chỉ thấy vòng đèn pin trên cửa nhà tắm và chiếu) vì `CorridorLight_406` có bóng đổ nên không lọt sáng vào phòng; mùng đục xanh đen |
+| `ch1_13_phong_408_den_pin` | **Lệch** | **Gần như đen hoàn toàn** (giường, giàn phơi, trần, tường, mùng chìm trong đen) vì `CorridorLight_Desk` có bóng đổ; GPT sáng dịu đều như các phòng khác |
+| `ch1_14_phong_408_nhin_nguoc_den_pin` | **Lệch** | Hai bên giường, tủ, trần và góc phải đen kịt ngoài vòng đèn pin trên tường phải |
+| `ch1_15_nha_tam_408_den_pin` | **Lệch** | Nửa trái (khung cửa, tường phòng) và tường trên/trần nhà tắm đen kịt ngoài vòng đèn pin; sàn tối lì |
+
+#### 4. Kiểm tra
+- **So công tắc tắt (bỏ `--look=1`, chụp 2 lượt trên nhánh đo nhiễu rồi so với `anh_hien_trang` của main):**
+  - `04_tang_4_cac_phong_khac/ch1_01_cua_401_tu_hanh_lang_den_pin.jpg`: nhiễu nội tại `0,0000/255`, lệch main `0,0000/255`.
+  - `04_tang_4_cac_phong_khac/ch1_02_phong_401_den_pin.jpg`: nhiễu nội tại `0,4346/255` (do quạt trần quay), lệch main `0,4296/255` (không vượt mức nhiễu).
+  - `02_tang_4_hanh_lang/ch1_01_hanh_lang_nhin_ve_tay.jpg`: nhiễu nội tại `0,0018/255` (do đồ phơi đung đưa), lệch main `0,0429/255`.
+- **Test lọc (mục 6, đã `git checkout -- game/default_bus_layout.tres` sau khi chạy):**
+  - `levels/test_t277`: `RESULT: 2 passed, 0 failed`
+  - `levels/test_t274`: `RESULT: 3 passed, 0 failed`
+  - `levels/test_floor4`: `RESULT: 9 passed, 0 failed`
+  - `levels/test_corridor_g5`: `RESULT: 9 passed, 0 failed`
+  - `levels/test_t255`: `RESULT: 12 passed, 0 failed`
+  - `levels/test_t256`: `RESULT: 9 passed, 0 failed`
+  - `levels/test_t258`: `RESULT: 5 passed, 0 failed`
+  - `levels/test_wide`: `RESULT: 4 passed, 0 failed`
+- Chưa chạy full test và `check.ps1` (theo quy định mục 6, integrator chạy khi merge). Không đo FPS, không chạy bot, chưa chơi thử trực tiếp trong game.
+
+#### 5. Còn lại (Lượt 2, sau khi integrator duyệt góc mẫu 401)
+- Áp ánh sáng riêng và vật liệu phòng cho đủ 7 phòng `401–406, 408` (lớp 13 cho 401/403/405/408, lớp 14 cho 402/404/406) và ánh sáng đêm ban công (`05_ban_cong_401`).
+- Nhà vệ sinh chung (`03_tang_4_nha_ve_sinh`): chỉnh sắc xanh ngọc `WRTiles`, tăng bóng ướt `WRFloor`, giảm loá vàng quanh `WashroomLight`, tăng độ rõ `MirrorStain`.
+- Hành lang (`02_tang_4_hanh_lang`): chỉnh vật liệu tường/trần/sàn, xử lý cháy trắng sổ trực và điện thoại trên bàn trực, đồ phơi và `GardenBackdrop`.
+- Chụp lại đủ 35 góc (bật) và mẫu công tắc tắt, kiểm ảnh trạng thái cúp điện / đèn nhấp nháy / đèn pin, mở rộng `test_t277_floor4_look.gd`.
+
+#### 6. Yêu cầu thay đổi ngoài phạm vi
+- Không có. (Khi merge R2, đề xuất integrator ghi thêm lớp 13–14 vào `docs/design/MAP_LOOK_PARAMS.md` mục 3 điểm 10.)
