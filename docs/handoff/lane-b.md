@@ -5,9 +5,9 @@
 > **Mở lane B:** nháy đúp `D:\GAME_WORK\mo_agy_lane_b.cmd`, hoặc trong PowerShell:
 > ```
 > cd D:\GAME_WORK\lane-b2
-> agy --model gemini-4-neon-xhigh
+> agy --model gemini-4-neon-xhigh --dangerously-skip-permissions
 > ```
-> Mỗi việc mới mở phiên mới (`agy` không kèm `-c`). Tiếp tục phiên trước: `agy -c --model gemini-4-neon-xhigh`. Lượt sửa máy móc hoặc khi hết hạn mức: `gemini-4-neon-high`. Xem hạn mức: `agy usage`.
+> Mỗi việc mới mở phiên mới (`agy` không kèm `-c`). Tiếp tục phiên trước: `agy -c --model gemini-4-neon-xhigh --dangerously-skip-permissions`. Chủ dự án 03/12: lane B tự duyệt mọi lệnh (như `--yolo` của lane Codex). Lượt sửa máy móc hoặc khi hết hạn mức: `gemini-4-neon-high`. Xem hạn mức: `agy usage`.
 > Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. Việc hiện tại: **mục 1w (T-277)**.
 
 > **07/11/2026, D-141:** lane B chuyển sang **một tài khoản Claude chạy Claude Code trên máy này**, workspace `D:\GAME_WORK\lane-b2` (dùng lại thư mục của agent GPT trước). Agent GPT từng làm lane B chuyển sang lane E (âm thanh). Đọc [bàn giao](BAN_GIAO_LANE_B_E_2026-11-07.md). Prompt T-229 của agent trước xem lịch sử git của file này.
