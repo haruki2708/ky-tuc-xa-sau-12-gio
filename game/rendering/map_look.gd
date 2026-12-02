@@ -95,12 +95,25 @@ const KEEP_UNDER: Array[StringName] = [&"Room407", &"HospitalRoom"]
 ## room, or light from an unshadowed lamp would come through its walls.
 const ROOM407_INSIDE := AABB(Vector3(0.1, -0.5, -6.95), Vector3(7.8, 4.0, 6.95))
 const ROOM407_MARGIN := 0.05
+## T-277 (R2): rooms 401-406 and 408 in Floor4 space (data/floor4_rooms/rooms.json), so unshadowed corridor and
+## washroom lamps do not expand their reach into any floor-4 room. Room 407 keeps ROOM407_INSIDE unchanged.
+const FLOOR4_ROOM_BOXES: Array[AABB] = [
+	AABB(Vector3(6.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(10.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(14.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(18.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(22.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(26.1, -0.5, -6.925), Vector3(3.8, 4.0, 6.825)),
+	AABB(Vector3(38.1, -0.5, -6.925), Vector3(5.74, 4.0, 6.825)),
+]
 
 static var enabled := false
 static var ssr := false
 static var _args_read := false
 ## Room 407 inside, in world space, while a scene with it is up (empty size: none).
 static var _room407 := AABB()
+## T-277 (R2): every room box on floor 4 (407 and 401-406, 408) in world space for tune_light's reach clamp.
+static var _room_boxes: Array[AABB] = []
 var _torch_room_weight := 0.0
 
 
@@ -126,8 +139,15 @@ func _ready() -> void:
 		return
 	var scene := get_parent()
 	var world_name := "campus" if scene.has_node("Campus") else "indoor"
+	var floor4 := scene.get_node_or_null("Floor4") as Node3D
 	var room := scene.get_node_or_null("Floor4/Room407") as Node3D
 	_room407 = room.global_transform * ROOM407_INSIDE if room != null else AABB()
+	_room_boxes.clear()
+	if _room407.has_volume():
+		_room_boxes.append(_room407)
+	if floor4 != null:
+		for box: AABB in FLOOR4_ROOM_BOXES:
+			_room_boxes.append(floor4.global_transform * box)
 	# T-274 (R1): chapter 4's room is messier (room407_look.gd; loaded here because that script preloads this one).
 	if room != null and scene.has_node("Chapter4Director"):
 		(load("res://scenes/levels/room407/room407_look.gd") as GDScript).call("ch4_mess", room)
@@ -140,7 +160,6 @@ func _ready() -> void:
 	else:
 		_street_lights(scene)
 		_garden_lights(scene)
-	var floor4 := scene.get_node_or_null("Floor4") as Node3D
 	if floor4 != null:
 		var fill := OmniLight3D.new()
 		fill.name = "MapLookEastFill"
@@ -307,8 +326,10 @@ static func tune_light(light: Light3D) -> void:
 			omni.omni_attenuation = SHADOWED_ATTENUATION
 		else:
 			var reach := omni.omni_range * LAMP_RANGE
-			if _room407.has_volume():
-				var to_room := omni.global_position.distance_to(omni.global_position.clamp(_room407.position, _room407.end))
+			for box: AABB in _room_boxes:
+				if not box.has_volume() or box.has_point(omni.global_position):
+					continue
+				var to_room := omni.global_position.distance_to(omni.global_position.clamp(box.position, box.end))
 				reach = maxf(omni.omni_range, minf(reach, to_room - ROOM407_MARGIN))
 			omni.omni_range = reach
 			omni.light_size = maxf(omni.light_size, LAMP_SIZE)
