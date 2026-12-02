@@ -8,7 +8,7 @@
 > agy --model gemini-4-neon-xhigh --dangerously-skip-permissions
 > ```
 > Mỗi việc mới mở phiên mới (`agy` không kèm `-c`). Tiếp tục phiên trước: `agy -c --model gemini-4-neon-xhigh --dangerously-skip-permissions`. Chủ dự án 03/12: lane B tự duyệt mọi lệnh (như `--yolo` của lane Codex). Lượt sửa máy móc hoặc khi hết hạn mức: `gemini-4-neon-high`. Xem hạn mức: `agy usage`.
-> Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. Việc hiện tại: **mục 1w (T-277)**.
+> Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. Việc hiện tại: **mục 1x (T-277 lượt 2)**; mục 1w (lượt 1) đã xong.
 
 > **07/11/2026, D-141:** lane B chuyển sang **một tài khoản Claude chạy Claude Code trên máy này**, workspace `D:\GAME_WORK\lane-b2` (dùng lại thư mục của agent GPT trước). Agent GPT từng làm lane B chuyển sang lane E (âm thanh). Đọc [bàn giao](BAN_GIAO_LANE_B_E_2026-11-07.md). Prompt T-229 của agent trước xem lịch sử git của file này.
 
@@ -443,6 +443,30 @@ Mọi thay đổi sau công tắc --look=1; tắt công tắc thì tầng 4 như
 Godot theo luật Lượt Godot (file khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt). Máy ít RAM: gặp lỗi "mem is null" hoặc không nạp được texture thì dừng và báo, đừng chạy lặp. Chỉ chạy test lọc (thẻ mục 6), mỗi bộ dưới 10 phút, rồi git checkout -- game/default_bus_layout.tres. KHÔNG chạy full test và check.
 Commit nhỏ, message tiếng Anh dạng "T-277: ...", push nhánh. Không push main, không mở PR. Cập nhật Checklist và Handoff trong thẻ. Không sửa docs/STATUS.md hay docs/DECISIONS.md.
 Cuối phiên báo ngắn bằng tiếng Việt: xong gì, nhánh, commit, bảng ba cột ở đâu, dòng RESULT test lọc, có bị chặn không.
+```
+
+## 1x. T-277 lượt 2 (viết 03/12/2026): integrator đã duyệt lượt 1
+**Dán được.** Mở `D:\GAME_WORK\mo_agy_lane_b.cmd` (phiên mới, hoặc `agy -c ...` để tiếp phiên lượt 1), rồi dán:
+```text
+Tiếp tục T-277 lượt 2 (lane B) ở D:\GAME_WORK\lane-b2, nhánh lane-b/T-277-map-look-r2-floor4. Đọc lại AGENTS.md, thẻ docs/tasks/T-277-map-look-r2-floor4.md (mục 2, 5, 6 và Handoff lượt 1 của bạn).
+git status (2 file khảo sát wave6 chưa commit: giữ nguyên), git fetch origin, git rebase origin/main (main chỉ có thay đổi tài liệu), git lfs pull.
+
+KẾT QUẢ DUYỆT LƯỢT 1 (integrator): ĐẠT. Giữ nguyên cách làm: phòng ở lớp 13/14, gỡ lớp phòng khỏi đèn hành lang không bóng và WashroomLight, chặn tầm đèn bằng danh sách hộp phòng trong map_look.gd, 3 đèn fill mờ không bóng trong mỗi phòng, mùng vải tuyn, tủ sắt sơn, vỏ phòng cũ hơn bằng bản sao vật liệu. Góc 401 đã gần ảnh GPT (trừ vệt đèn pin, xem dưới).
+
+VỆT ĐÈN PIN: vệt sáng của đèn pin trong phòng và hành lang mờ hơn ảnh GPT. Nguyên nhân là thông số đèn pin chung (MapLook.TORCH) của integrator, KHÔNG phải việc của bạn; chủ dự án đang quyết. Bạn KHÔNG sửa đèn pin và KHÔNG tăng đèn fill để bù. Khi tự chấm các góc đèn pin, bỏ qua độ sáng của vệt đèn pin.
+
+LƯỢT 2 LÀM:
+1. Mở rộng sang mọi phòng 401–406 và 408 (PILOT_ROOMS), kể cả nhà tắm và ban công của từng phòng; phòng chẵn dùng lớp 14 như bạn đã dự tính.
+2. Hành lang (02_tang_4_hanh_lang) và nhà vệ sinh chung (03_tang_4_nha_ve_sinh) theo bảng khác biệt lượt 1 của bạn: tường, sàn, bàn trực, đồ phơi, cửa thoát hiểm, gạch nhà vệ sinh, chói quanh đèn tuýp. Không đụng 4 đèn hành lang có bóng đổ gần 407 và MapLookEastFill.
+3. KIỂM PHÒNG 407 BẰNG ẢNH (bắt buộc): vòng lặp chặn tầm đèn mới bỏ qua hộp có chứa đèn, còn code cũ thì không, nên phải xem tận mắt. Chụp với -- --look=1 các góc 01_tu_cua_vao và 09_goc_tay_cuoi_phong (khu 01_phong_407, mỗi góc có bản đèn tuýp và đèn pin) trên nhánh của bạn, rồi trên origin/main (git stash nếu cần, git switch --detach origin/main, chụp vào thư mục khác, git switch lane-b/T-277-map-look-r2-floor4, git stash pop). Hai bên phải trùng trong mức nhiễu (chụp hai lần cùng code để biết mức nhiễu). Ghi số vào Handoff.
+4. Chỉ báo, không sửa: nhân vật và tay người chơi đứng trong phòng vẫn ở lớp 1, nên vẫn được đèn hành lang chiếu xuyên tường và không được đèn fill chiếu. Nếu chụp được một góc có nhân vật hoặc tay trong phòng thì ghi nhận xét có lộ không.
+5. Chụp lại đủ 35 góc (bật) và vài góc (tắt) theo thẻ mục 4. Ghép build/graphics/anh_r2/R2_hanh_lang.jpg, R2_nha_ve_sinh.jpg, R2_cac_phong_khac.jpg và tự chấm từng ảnh (đạt, gần, lệch và lý do).
+6. Kiểm bằng ảnh hành lang khi cúp điện và khi đèn nhấp nháy theo truyện.
+7. Cập nhật test_t277 cho mọi phòng. Chạy test lọc thẻ mục 6, mỗi bộ dưới 10 phút, rồi git checkout -- game/default_bus_layout.tres. KHÔNG chạy full test và check.
+
+Luật như lượt 1: mọi thay đổi sau --look=1; không thêm đèn có bóng đổ, không tăng light_size; map_look.gd chỉ phần chặn tầm đèn; không đụng phòng 407, đèn pin, director, UI, âm thanh, luật, lời thoại, game/scenes/main, project.godot; không Tripo, không ảnh AI, không bot, không đo FPS. Gặp lỗi "mem is null" hoặc thiếu RAM thì dừng và báo.
+Commit nhỏ "T-277: ...", push nhánh, không push main, không mở PR. Cập nhật Checklist và Handoff. Lượt 2 xong là xong việc: integrator duyệt, chạy full test và merge.
+Cuối phiên báo ngắn bằng tiếng Việt: xong gì, commit, bảng ba cột ở đâu, kết quả so phòng 407, dòng RESULT test lọc, có bị chặn không.
 ```
 
 ## 2. Prompt giao việc (integrator điền T-xxx)

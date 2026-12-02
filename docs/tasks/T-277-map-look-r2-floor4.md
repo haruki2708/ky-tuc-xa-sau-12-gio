@@ -1,5 +1,5 @@
 # T-277 — R2: tầng 4 theo ảnh GPT (hành lang, nhà vệ sinh chung, phòng 401–406 và 408)
-- Lane: **B** (D-206: từ 03/12/2026 lane B là **Antigravity CLI `agy`**, không còn Claude) | Trạng thái: **chưa giao** (viết 03/12/2026) | Workspace `D:\GAME_WORK\lane-b2`. Chủ dự án tự dán prompt (`docs/handoff/lane-b.md` mục 1w).
+- Lane: **B** (D-206: từ 03/12/2026 lane B là **Antigravity CLI `agy`**, không còn Claude) | Trạng thái: **lượt 1 xong, integrator duyệt đạt 03/12** (commit `3493033a`, `277f554d`); lượt 2: `lane-b.md` mục 1x | Workspace `D:\GAME_WORK\lane-b2`. Chủ dự án tự dán prompt (`docs/handoff/lane-b.md` mục 1w).
 - **Model:** `gemini-4-neon-xhigh`. Lượt sửa máy móc (đổi số, chụp lại) hoặc khi hết hạn mức: `gemini-4-neon-high`.
 - Nhánh: `lane-b/T-277-map-look-r2-floor4` từ `origin/main`.
 - Quyết định nền:
