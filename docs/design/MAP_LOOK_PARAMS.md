@@ -42,7 +42,8 @@ Chung cho cả hai:
 | Đèn trắng có bóng đổ (4 đèn hành lang gần 407, D-104) | như trên | × 1,3 × 1,3 | **giữ nguyên** | 0,7 | giữ bóng cứng, **không bóng mềm** |
 | Đèn có màu (trăng qua cửa sổ, LED) | giữ | giữ | giữ | giữ | giữ |
 | "Dawn" chương 3–4 | (0,72; 0,72; 0,70) | giữ | | | phản chiếu 0,04 (R4) |
-| Đèn pin (R4) | (1; 0,95; 0,86) | 0,7 | 20 m | 0,25; **trong phòng 407 là 1,25** | góc 34°, viền mềm 2,4 |
+| Đèn pin ngoài trời (R4, chương 3–4) | (1; 0,95; 0,86) | 0,7 | 20 m | 0,25; **trong phòng 407 là 1,25** | góc 34°, viền mềm 2,4 |
+| Đèn pin trong nhà (D-207, chương 1–2) | (1; 0,95; 0,86) | 1,5 (D-133) | 12 m | 1,0; **trong phòng 407 là 1,25** | góc 28°, có bóng đổ như cũ |
 | Đèn đường (R4), một đèn mỗi cột trong 21 cột | (1; 0,94; 0,82) | 3,4 | 22 m | 1,0 | không bóng, phản chiếu 0,25, mờ dần từ 75 m |
 | Đèn vườn (R5), một đèn mỗi cột trong 6 cột | (1; 0,93; 0,80) | 3,4 | 12 m | 1,0 | không bóng, phản chiếu 0,25, mờ dần từ 60 m; đèn nhấp nháy cũ giữ nguyên |
 
@@ -78,7 +79,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 
 9. Mô hình hoặc texture dựng riêng cho đồ hoạ mới đặt tên `<tên cũ>_look` cạnh file cũ và chỉ nạp khi `MapLook.is_on()` (ví dụ `rest_real.gd` với `tree_phuong_look.glb`). File cũ không sửa, để tắt công tắc thì hình như cũ.
 
-10. **Lớp hiển thị đã dùng** (`layers` / `light_cull_mask`): lớp 11 (`1 << 10`, trăng chiếu phông nền chương 1–2, `map_look.gd`), lớp 12 (`1 << 11`, ban công phòng 407, `room407_look.gd`). Đợt sau dùng lớp 13 trở lên và ghi vào đây.
+10. **Lớp hiển thị đã dùng** (`layers` / `light_cull_mask`): lớp 11 (`1 << 10`, trăng chiếu phông nền chương 1–2, `map_look.gd`), lớp 12 (`1 << 11`, ban công phòng 407, `room407_look.gd`). R2 dùng lớp 13 (`1 << 12`, phòng lẻ 401, 403, 405, 408), 14 (`1 << 13`, phòng chẵn), 15 (`1 << 14`, ban công các phòng), `floor4_look.gd`. Đợt sau dùng lớp 16–17 và ghi vào đây.
 11. **So công tắc tắt:** góc có quạt quay hoặc đèn nhấp nháy thì hai lần chụp cùng một code cũng lệch (R1 đo được tới 1,15/255). Chụp hai lần trên nhánh của mình để biết mức nhiễu, rồi so với main cùng góc. Lệch main không quá mức nhiễu là đạt; góc không có gì chuyển động phải trùng hẳn.
 
 ## 4. Việc đã biết cho từng đợt (từ ảnh kiểm R0)
@@ -86,7 +87,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 | Đợt | Việc |
 |---|---|
 | R1 phòng 407 | Xong ([T-274](../tasks/T-274-map-look-r1-room407.md), D-205): đèn tuýp trắng ấm, ánh sáng hắt theo mức đèn tuýp, nhà tắm, ban công (lớp hiển thị riêng, lớp 12), mùng vải tuyn, tủ sắt sơn, vỏ phòng cũ hơn, đồ bừa chương 4. Phòng tối giữ D-113, đèn pin giữ D-133. Chưa làm: dãy nhà nhìn từ ban công, bong vữa mảng lớn |
-| R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
+| R2 tầng 4 | Xong ([T-277](../tasks/T-277-map-look-r2-floor4.md), lane B Antigravity, merge `0e5f7f4d`): mỗi phòng một lớp hiển thị và đèn fill riêng, đèn hành lang không lọt vào phòng, mùng, tủ, vỏ phòng, nhà vệ sinh xanh ngọc, hành lang, bàn trực, phông vườn. Còn: nhân vật trong phòng vẫn nhận đèn hành lang (lớp 1) |
 | R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
 | R4 ngoài trời | Xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin, cây phượng. Chưa làm: vết nứt mặt đường, sân bê tông ướt, địa y trên thân cây |
 | R5 vườn, sân, cổng | Xong ([T-276](../tasks/T-276-map-look-r5-garden-stadium-gate.md)): đèn vườn, bồn hoa, cỏ sân, khán đài, tường cổng, sân lát. Sân vận động giữ tối, không thêm đèn (D-204). Chưa làm: mái tôn gỉ, cây bằng lăng và hoa sứ |

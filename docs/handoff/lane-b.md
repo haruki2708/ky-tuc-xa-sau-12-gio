@@ -8,7 +8,7 @@
 > agy --model gemini-4-neon-xhigh --dangerously-skip-permissions
 > ```
 > Mỗi việc mới mở phiên mới (`agy` không kèm `-c`). Tiếp tục phiên trước: `agy -c --model gemini-4-neon-xhigh --dangerously-skip-permissions`. Chủ dự án 03/12: lane B tự duyệt mọi lệnh (như `--yolo` của lane Codex). Lượt sửa máy móc hoặc khi hết hạn mức: `gemini-4-neon-high`. Xem hạn mức: `agy usage`.
-> Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. Việc hiện tại: **mục 1x (T-277 lượt 2)**; mục 1w (lượt 1) đã xong.
+> Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. T-277 (R2) xong, merge `0e5f7f4d` (mục 1w, 1x đã dùng). **Chưa có việc mới.**
 
 > **07/11/2026, D-141:** lane B chuyển sang **một tài khoản Claude chạy Claude Code trên máy này**, workspace `D:\GAME_WORK\lane-b2` (dùng lại thư mục của agent GPT trước). Agent GPT từng làm lane B chuyển sang lane E (âm thanh). Đọc [bàn giao](BAN_GIAO_LANE_B_E_2026-11-07.md). Prompt T-229 của agent trước xem lịch sử git của file này.
 

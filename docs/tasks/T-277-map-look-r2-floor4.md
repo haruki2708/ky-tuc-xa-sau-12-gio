@@ -1,5 +1,5 @@
 # T-277 — R2: tầng 4 theo ảnh GPT (hành lang, nhà vệ sinh chung, phòng 401–406 và 408)
-- Lane: **B** (D-206: từ 03/12/2026 lane B là **Antigravity CLI `agy`**, không còn Claude) | Trạng thái: **lượt 1 xong, integrator duyệt đạt 03/12** (commit `3493033a`, `277f554d`); lượt 2: `lane-b.md` mục 1x | Workspace `D:\GAME_WORK\lane-b2`. Chủ dự án tự dán prompt (`docs/handoff/lane-b.md` mục 1w).
+- Lane: **B** (D-206: từ 03/12/2026 lane B là **Antigravity CLI `agy`**, không còn Claude) | Trạng thái: **xong 03/12/2026, merge `0e5f7f4d`, KHÔNG chạy full test và check (chủ dự án: "không cần chạy test nữa đâu, tôi thấy ổn rồi")** | Workspace `D:\GAME_WORK\lane-b2`. Chủ dự án tự dán prompt (`docs/handoff/lane-b.md` mục 1w).
 - **Model:** `gemini-4-neon-xhigh`. Lượt sửa máy móc (đổi số, chụp lại) hoặc khi hết hạn mức: `gemini-4-neon-high`.
 - Nhánh: `lane-b/T-277-map-look-r2-floor4` từ `origin/main`.
 - Quyết định nền:
@@ -324,3 +324,12 @@ So bản đồ sai khác phóng đại 8×: **100% pixel khác chỉ nằm trên
 #### 7. Yêu cầu ngoài phạm vi / Ghi chú cho integrator khi merge
 - Cập nhật `docs/design/MAP_LOOK_PARAMS.md` mục 3 điểm 10 ghi nhận 3 lớp mới: lớp **13** (`1 << 12`, nội thất phòng 401/403/405/408), lớp **14** (`1 << 13`, nội thất phòng 402/404/406) và lớp **15** (`1 << 14`, ban công phòng 401–406 và 408).
 - Cân nhắc xử lý lớp hiển thị cho thân/tay người chơi khi bước vào phòng 401–406/408 (như báo cáo ở mục 4 trên).
+
+## Review của integrator (03/12/2026)
+
+- Lượt 1 và lượt 2 **đạt**. Đúng phạm vi: `floor4_look.gd`, `floor4.gd` (gọi file đó), `map_look.gd` chỉ phần chặn tầm đèn, test mới. Không đèn mới nào có bóng đổ.
+- Lớp hiển thị mới: 13 (`1 << 12`, phòng lẻ 401, 403, 405, 408), 14 (`1 << 13`, phòng chẵn), 15 (`1 << 14`, ban công 7 phòng). Không trùng lớp nào đã dùng (11, 12, 18–20).
+- Vệt đèn pin trong nhà mờ do `MapLook.TORCH` (R4), không do lane B. Chủ dự án chọn dùng lại chùm đèn pin cũ (D-207); integrator sửa trong cùng lần merge.
+- Kiểm bằng ảnh sau khi gộp: vệt đèn pin hiện lại ở phòng 401 và hành lang; phòng 407 (4 góc) chỉ lệch ở cánh quạt đang quay, phần còn lại trùng R1 đã duyệt.
+- **Chưa chạy full test và check** (chủ dự án). Lane B chạy 8 bộ test lọc trên nhánh của mình: 53 đạt / 0 hỏng. Phần sửa đèn pin chưa qua test nào ngoài ảnh chụp. Nên chạy full test trước R9.
+- Còn biết: nhân vật và thân người chơi đứng trong phòng vẫn ở lớp 1, nên vẫn nhận đèn hành lang xuyên tường và không nhận đèn fill (lane B chụp ở `build/graphics/anh_r2/states/` của `lane-b2`: lộ khi tắt đèn pin). Để sau.
