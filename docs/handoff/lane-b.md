@@ -1,5 +1,15 @@
 # Prompt bàn giao — Lane B (Môi trường và 3D)
 
+> **03/12/2026, D-206: lane B là Antigravity CLI (`agy`), model `gemini-4-neon-xhigh`.** Lane B chạy Claude đã nghỉ. Mọi hướng dẫn về Claude bên dưới (`CLAUDE_CONFIG_DIR`, `/clear`, `/model`, `mo_claude_lane_b.cmd`) là lịch sử, không dùng nữa.
+>
+> **Mở lane B:** nháy đúp `D:\GAME_WORK\mo_agy_lane_b.cmd`, hoặc trong PowerShell:
+> ```
+> cd D:\GAME_WORK\lane-b2
+> agy --model gemini-4-neon-xhigh
+> ```
+> Mỗi việc mới mở phiên mới (`agy` không kèm `-c`). Tiếp tục phiên trước: `agy -c --model gemini-4-neon-xhigh`. Lượt sửa máy móc hoặc khi hết hạn mức: `gemini-4-neon-high`. Xem hạn mức: `agy usage`.
+> Agent mới chưa biết gì về dự án: prompt luôn bảo nó đọc `AGENTS.md` và thẻ việc trước. Việc hiện tại: **mục 1w (T-277)**.
+
 > **07/11/2026, D-141:** lane B chuyển sang **một tài khoản Claude chạy Claude Code trên máy này**, workspace `D:\GAME_WORK\lane-b2` (dùng lại thư mục của agent GPT trước). Agent GPT từng làm lane B chuyển sang lane E (âm thanh). Đọc [bàn giao](BAN_GIAO_LANE_B_E_2026-11-07.md). Prompt T-229 của agent trước xem lịch sử git của file này.
 
 ## 0. Cài đặt cho chủ dự án (làm một lần)
@@ -417,6 +427,21 @@ Phiên này CHỈ làm lượt 1 (card mục 4, bước 1–3): chụp 24 góc v
 Mọi thay đổi sau công tắc --look=1 (MapLook.enabled); công tắc tắt thì phòng như main. Không thêm đèn có bóng đổ, không tăng light_size; đèn pin giữ D-133. Không đổi director, UI, âm thanh, luật, lời thoại, game/scenes/main, project.godot, room407_shell.gdshader. Không Tripo mới, không extension Blender, không ảnh AI, không bot, không đo FPS.
 Godot theo luật Lượt Godot (file khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt); máy ít RAM: đóng Blender và Godot khi không dùng. Chỉ chạy test lọc (card mục 5), mỗi bộ lọc chạy trực tiếp dưới 10 phút, rồi git checkout -- game/default_bus_layout.tres. KHÔNG chạy full test và check: integrator chạy khi merge.
 Commit nhỏ "T-274: ...", push nhánh. Không push main, không mở PR. Cập nhật Checklist và Handoff trong card. Không sửa STATUS hay DECISIONS.
+Cuối phiên báo ngắn bằng tiếng Việt: xong gì, nhánh, commit, bảng ba cột ở đâu, dòng RESULT test lọc, có bị chặn không.
+```
+
+## 1w. Giao T-277 (viết 03/12/2026, D-206): R2 — tầng 4 theo ảnh GPT
+**Dán được.** Lane B mới (Antigravity, `gemini-4-neon-xhigh`). Mở bằng `D:\GAME_WORK\mo_agy_lane_b.cmd`, rồi dán:
+```text
+Bạn là agent lane B (Môi trường và 3D) của game Godot 4.7.2 "Ký túc xá sau 12 giờ". Đây là phiên đầu của bạn với dự án này.
+Workspace của bạn: D:\GAME_WORK\lane-b2. Chỉ làm trong thư mục này. Không mở, không sửa D:\GAME_DEMO (bản của integrator) hay workspace lane khác; chỉ được ĐỌC và CHÉP ảnh từ D:\GAME_DEMO\build\graphics như thẻ ghi.
+Trước hết đọc kỹ: AGENTS.md (mục 1–6, luật lane B, luật Lượt Godot), docs/STATUS.md, docs/tasks/T-277-map-look-r2-floor4.md (thẻ việc), docs/design/MAP_LOOK_PARAMS.md (bắt buộc), docs/design/MAP_REALISM_PLAN.md. Xem game/scenes/levels/room407/room407_look.gd và docs/tasks/T-274-map-look-r1-room407.md làm mẫu.
+Ở D:\GAME_WORK\lane-b2: git status (có 2 file khảo sát wave6 chưa commit: giữ nguyên, không xoá, không commit), git fetch origin, git switch -c lane-b/T-277-map-look-r2-floor4 origin/main, git lfs pull. Không làm tiếp nhánh cũ T-267.
+Chép ảnh 02_tang_4_hanh_lang, 03_tang_4_nha_ve_sinh, 04_tang_4_cac_phong_khac theo mục 4 của thẻ.
+Phiên này CHỈ làm lượt 1 (thẻ mục 5, bước 1–3): chụp 35 góc với -- --look=1, ghép bảng ba cột, bảng khác biệt từng ảnh, làm góc mẫu ch1_02_phong_401. Xong thì DỪNG: integrator duyệt theo ảnh GPT.
+Mọi thay đổi sau công tắc --look=1; tắt công tắc thì tầng 4 như main. Không đụng phòng 407, 4 đèn hành lang có bóng đổ gần 407, MapLookEastFill, đèn pin. Không thêm đèn có bóng đổ, không tăng light_size. map_look.gd chỉ sửa đúng phần thẻ cho phép (mục 2). Không đổi director, UI, âm thanh, luật, lời thoại, game/scenes/main, project.godot. Không Tripo, không ảnh AI, không bot, không đo FPS.
+Godot theo luật Lượt Godot (file khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt). Máy ít RAM: gặp lỗi "mem is null" hoặc không nạp được texture thì dừng và báo, đừng chạy lặp. Chỉ chạy test lọc (thẻ mục 6), mỗi bộ dưới 10 phút, rồi git checkout -- game/default_bus_layout.tres. KHÔNG chạy full test và check.
+Commit nhỏ, message tiếng Anh dạng "T-277: ...", push nhánh. Không push main, không mở PR. Cập nhật Checklist và Handoff trong thẻ. Không sửa docs/STATUS.md hay docs/DECISIONS.md.
 Cuối phiên báo ngắn bằng tiếng Việt: xong gì, nhánh, commit, bảng ba cột ở đâu, dòng RESULT test lọc, có bị chặn không.
 ```
 

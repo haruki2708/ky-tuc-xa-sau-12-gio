@@ -78,6 +78,9 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 
 9. Mô hình hoặc texture dựng riêng cho đồ hoạ mới đặt tên `<tên cũ>_look` cạnh file cũ và chỉ nạp khi `MapLook.is_on()` (ví dụ `rest_real.gd` với `tree_phuong_look.glb`). File cũ không sửa, để tắt công tắc thì hình như cũ.
 
+10. **Lớp hiển thị đã dùng** (`layers` / `light_cull_mask`): lớp 11 (`1 << 10`, trăng chiếu phông nền chương 1–2, `map_look.gd`), lớp 12 (`1 << 11`, ban công phòng 407, `room407_look.gd`). Đợt sau dùng lớp 13 trở lên và ghi vào đây.
+11. **So công tắc tắt:** góc có quạt quay hoặc đèn nhấp nháy thì hai lần chụp cùng một code cũng lệch (R1 đo được tới 1,15/255). Chụp hai lần trên nhánh của mình để biết mức nhiễu, rồi so với main cùng góc. Lệch main không quá mức nhiễu là đạt; góc không có gì chuyển động phải trùng hẳn.
+
 ## 4. Việc đã biết cho từng đợt (từ ảnh kiểm R0)
 
 | Đợt | Việc |
