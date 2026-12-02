@@ -47,7 +47,7 @@ Ký hiệu R0…R9 (R = realism). Card nhận số T khi giao; số tiếp theo 
 | Đợt | Phạm vi | Số ảnh đích | Ai làm, model | File chính |
 |---|---|---:|---|---|
 | **R0** | **Nền ánh sáng và bề mặt + hai khu mẫu.** Thiết lập ánh sáng, hậu kỳ, shader tường, shader sàn, bộ tấm vết, công cụ ghép ba cột. Áp vào khu mẫu trong nhà (hành lang tầng 4 đoạn bàn trực và nhà vệ sinh chung) và khu mẫu ngoài trời (nhà B mặt ngoài). Đo FPS ở các góc đã có số cũ. Viết bảng thông số chung cho các đợt sau. | 9 mẫu | Integrator, **Mythos 5.2 high** (việc xuyên mọi cảnh, đụng thiết lập chung) | môi trường của từng cảnh chương, `floor4/`, `campus/building_b.tscn`, `campus/shells.tscn`, thư mục vật liệu chung mới |
-| R1 | Phòng 407 chương 1 và chương 4: mùng, vải, đồ bừa chương 4, nhà tắm, ban công | 24 | Lane B, **Opus 5.5 xhigh** | `room407/`, `ch4/` |
+| R1 | Phòng 407 chương 1 và chương 4: mùng, vải, đồ bừa chương 4, nhà tắm, ban công | 24 | **Integrator** (D-205; thẻ viết cho lane B, Opus 5.5 xhigh) | `room407/`, `ch4/` |
 | R2 | Tầng 4: hành lang, nhà vệ sinh chung, phòng 401–406 và 408 | 35 | Lane B, Opus 5.5 xhigh | `floor4/` |
 | R3 | Hai cầu thang, tầng 3, tầng 2, sảnh tầng 1 | 45 | Lane B, Opus 5.5 xhigh | `campus/building_b.tscn` |
 | R4 | Nền ngoài trời: bầu trời, mặt đất, đường, cây, hàng rào; mặt ngoài nhà B, nhà A, giảng đường, nhà thể chất | 22 | Integrator, Mythos 5.2 high (cây và trời dùng chung cho R5–R7 nên cần xong trước) | `campus/shells.tscn`, `rest_real.gd`, `foliage.gd`, `props.tscn` |

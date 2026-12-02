@@ -82,7 +82,7 @@ Phản chiếu (`light_specular`) của mọi đèn trắng là 0,3.
 
 | Đợt | Việc |
 |---|---|
-| R1 phòng 407 | Phòng giữ ánh sáng riêng (D-113, D-133), chỉ có sàn bóng và trần ố. Làm cho khớp ảnh GPT: sáng hơn, tường vàng, mùng lưới |
+| R1 phòng 407 | Xong ([T-274](../tasks/T-274-map-look-r1-room407.md), D-205): đèn tuýp trắng ấm, ánh sáng hắt theo mức đèn tuýp, nhà tắm, ban công (lớp hiển thị riêng, lớp 12), mùng vải tuyn, tủ sắt sơn, vỏ phòng cũ hơn, đồ bừa chương 4. Phòng tối giữ D-113, đèn pin giữ D-133. Chưa làm: dãy nhà nhìn từ ban công, bong vữa mảng lớn |
 | R2 tầng 4 | Phòng 401–405 sáng **chỉ vì đèn hành lang lọt qua tường**; 406 và 408 gần như tối (đèn hành lang của chúng có bóng đổ nên không lọt). Mỗi phòng cần đèn riêng không bóng (hoặc chặn lọt), rồi so với ảnh GPT. Gạch nhà vệ sinh chưa xanh ngọc; quanh đèn tuýp vẫn hơi loá |
 | R3 nhà B trong | "Dawn" không có bóng đổ nên chiếu xuyên vào phòng ở chương 3: tường trong nhà vàng đậm hơn ảnh GPT. Tách lớp hiển thị (`light_cull_mask`) cho phần trong nhà |
 | R4 ngoài trời | Xong ([T-275](../tasks/T-275-map-look-r4-outdoor.md)): đèn đường, đường, cỏ, tường ngoài, đèn pin, cây phượng. Chưa làm: vết nứt mặt đường, sân bê tông ướt, địa y trên thân cây |

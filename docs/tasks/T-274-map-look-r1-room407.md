@@ -1,5 +1,5 @@
 # T-274 — R1: phòng 407 theo ảnh GPT (chương 1–4)
-- Lane: **integrator** (chủ dự án 01/12: "bạn làm giúp tôi việc của lane b", rồi "làm R1"; thẻ viết cho lane B) | Trạng thái: **TRANG_THAI** | Model: Mythos 5.2 high, phần cuối Opus 5.5.
+- Lane: **integrator** (chủ dự án 01/12: "bạn làm giúp tôi việc của lane b", rồi "làm R1"; thẻ viết cho lane B) | Trạng thái: **xong 01/12/2026, merge `157c608a`; full test 1117 đạt / 0 hỏng, check 0 lỗi** | Model: Mythos 5.2 high, phần cuối Opus 5.5.
 - Nhánh: `integrator/T-274-map-look-r1-room407`. Làm một mạch (không dừng sau góc mẫu như thẻ viết cho lane B).
 - **Model (D-183):** lane B **Opus 5.5, effort xhigh**. Lượt nào bị trả sửa hai lần vì cùng một lỗi thì lượt sửa dùng **max**. Phần của integrator (review, full test + check, merge): Opus 5.5 hoặc Mythos 5.2 high.
 - Nhánh: `lane-b/T-274-map-look-r1-room407` từ `origin/main` **sau khi T-273 merge** (main đã có `game/rendering/map_look.gd`).
@@ -120,4 +120,8 @@ Bảng ba cột: `build/graphics/anh_r1/R1_phong_407_ch1.jpg` (25 dòng), `R1_ph
 
 ### Kiểm tra
 
-KIEM_TRA
+- Test mới `levels/test_t274` 3/3: tắt công tắc thì phòng như cũ; bật thì cùng các đèn có bóng đổ, ba đèn ban công không bóng, chỉ chiếu lớp ban công; mùng, tủ, vỏ phòng; mức sáng đèn tuýp kéo theo nhà tắm và ban công; đồ bừa chương 4 không va chạm, tránh chỗ ném chăn nệm, chiếu, cánh cửa.
+- Full test 1117 đạt / 0 hỏng (69 nhóm, log `build/integrator/T274_p*.log`). Truyện chương 1, chương 2 lần đầu báo lỗi cấp bộ nhớ khi nạp texture (máy đang mở Blender), chạy lại khi đủ bộ nhớ thì sạch.
+- Check 0 lỗi (`build/integrator/T274_check.log`).
+- Đèn tuýp trong game: công tắc chỉ bật hiển thị, độ sáng chỉ khác 0 khi đèn nhấp nháy theo truyện (bằng `flicker_energy` 2,6). Ảnh chụp đặt đúng mức đó, nên ánh sáng hắt, nhà tắm, ban công trong ảnh bằng trong game.
+- Chưa đo FPS (D-179, D-202). Chưa chơi thử trong game.
