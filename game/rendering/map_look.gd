@@ -119,7 +119,14 @@ const FLOOR4_ROOM_BOXES: Array[AABB] = [
 ## inside, the grounds are then lit by their lamps only, as in the pictures.
 ## Building B: stairs at both ends (x -5..49), ground floor y -9.9 to floor 4's ceiling, rooms' back wall z -7 to the
 ## galleries' rail z 3.4.
-const INTERIORS: Array[AABB] = [AABB(Vector3(-5.2, -10.2, -7.1), Vector3(54.4, 13.6, 10.5))]
+## T-279 (R6): the canteen (campus/canteen.tscn): the hall (walls x 170 and 210, front z 20, back z 44, roof y -5.3),
+## then the kitchen (x 186-198) and the store (x 198-210) behind it to z 52. Two boxes: the strip behind the hall's
+## west part (x 170-186, z 44-52) is outdoors.
+const INTERIORS: Array[AABB] = [
+	AABB(Vector3(-5.2, -10.2, -7.1), Vector3(54.4, 13.6, 10.5)),
+	AABB(Vector3(169.8, -10.2, 19.8), Vector3(40.4, 5.0, 24.4)),
+	AABB(Vector3(185.8, -10.2, 44.0), Vector3(24.4, 5.0, 8.2)),
+]
 const INTERIOR_AMBIENT := 0.26
 const INTERIOR_DAWN := 0.12
 const INTERIOR_BLEND_TIME := 0.6
@@ -194,6 +201,10 @@ func _ready() -> void:
 		var building_b := scene.get_node_or_null("Campus/BuildingB") as Node3D
 		if building_b != null:
 			(load("res://scenes/levels/campus/building_b_look.gd") as GDScript).call("apply", building_b)
+		# T-279 (R6): the canteen's lamps (canteen_look.gd).
+		var canteen := scene.get_node_or_null("Campus/Canteen") as Node3D
+		if canteen != null:
+			(load("res://scenes/levels/campus/canteen_look.gd") as GDScript).call("apply", canteen)
 	if floor4 != null:
 		var fill := OmniLight3D.new()
 		fill.name = "MapLookEastFill"

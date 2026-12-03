@@ -23,3 +23,4 @@ shader_parameter/wear_strength = 0.8
 shader_parameter/normal_strength = 0.7
 shader_parameter/grime_color = Color(0.42, 0.36, 0.27, 1)
 shader_parameter/noise = ExtResource("6")
+shader_parameter/look_dry = 0.3
