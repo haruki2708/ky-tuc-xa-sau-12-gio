@@ -1,5 +1,5 @@
 # T-278 — R3: hai cầu thang, tầng 3, tầng 2, sảnh tầng 1 của nhà B theo ảnh GPT
-- Lane: integrator | Trạng thái: **xong 03/12/2026; test liên quan 124 đạt / 0 hỏng, check 0 lỗi; chưa full test** | Model: Fable 5.2.
+- Lane: integrator | Trạng thái: **xong 03/12/2026, merge `82f094ed`; test liên quan 124 đạt / 0 hỏng, check 0 lỗi; chưa full test** | Model: Fable 5.2.
 - Nhánh: `integrator/T-278-map-look-r3-building-b`.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-207 (đèn pin trong nhà dùng chùm cũ), D-208 (việc đồ hoạ, không chỉ ánh sáng, do integrator làm; R3 do integrator làm). Chủ dự án 03/12: "tôi sẽ cho bạn làm, những task gì liên quan đến đồ hoạ (không chỉ mình ánh sáng) thì sẽ cho bạn làm cho tối ưu đồ hoạ".
 - Kế hoạch: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) đợt R3. Thông số chung: [`MAP_LOOK_PARAMS.md`](../design/MAP_LOOK_PARAMS.md).
