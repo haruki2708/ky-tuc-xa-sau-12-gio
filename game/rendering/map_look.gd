@@ -217,7 +217,8 @@ func _process(delta: float) -> void:
 	if not _indoor:
 		for box: AABB in INTERIORS:
 			in_building = in_building or box.has_point(at)
-	var goal := 1.0 if in_building else 0.0
+	# Room 407 has its own night (T-274, approved as it is with Dawn and the outdoor torch): not an interior here.
+	var goal := 1.0 if in_building and not in_room else 0.0
 	_interior_weight = goal if jumped else move_toward(_interior_weight, goal, delta / INTERIOR_BLEND_TIME)
 	if not _indoor:
 		_light_interior()
