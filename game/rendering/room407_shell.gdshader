@@ -41,6 +41,16 @@ uniform float look_lift = 0.0;
 // T-275 (R4): 1 on walls that stand in the weather. The pictures have them faded in patches, with dark run-off
 // down from ledges and a dirty foot where rain splashes up from the ground (campus ground level, y = -9.9).
 uniform float look_weather = 0.0;
+// T-278 (R3): the paint of this material in the pictures, as a tint over its own (the dados of building B are a
+// deep bottle green there, the scenes have a pale sage). White: no change.
+uniform vec3 look_tint : source_color = vec3(1.0);
+// T-278 (R3): paint knocked and flaked off in chips, in patches (kind 0), over what the mask already peels: the
+// bare plaster under it shows in look_bare. 0: none.
+uniform float look_chips = 0.0;
+uniform vec3 look_bare : source_color = vec3(0.80, 0.77, 0.69);
+// T-278 (R3): how much less of look_wet this floor takes (0: all of it, glazed tiles; near 1: a dry floor).
+// Polished concrete and terrazzo have a broad soft sheen in the pictures, not the mirror of a wet tile.
+uniform float look_dry = 0.0;
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -53,6 +63,7 @@ void fragment() {
 	vec4 m = texture(mask, UV2);
 	vec4 nf = texture(noise, UV * 2.3);
 	vec3 albedo = texture(base_albedo, UV).rgb * base_tint;
+	albedo = mix(albedo, albedo * look_tint, look_age);
 	vec3 arm = texture(base_arm, UV).rgb;
 	vec3 nrm = texture(base_normal, UV).rgb;
 	float rough = arm.g;
@@ -70,10 +81,18 @@ void fragment() {
 		vec2 nuv_dx = dFdx(nuv);
 		vec2 nuv_dy = dFdy(nuv);
 		float edge = m.r * peel_strength + (nf.r - 0.5) * 0.3 + (nf.a - 0.5) * 0.3;
+		vec3 bare_tint = base_tint;
+		if (look_chips * look_age > 0.0) {
+			vec2 chip_uv = vec2(world_position.x + world_position.z, world_position.y);
+			float patches = smoothstep(0.42, 0.74, texture(noise, chip_uv * 0.17).r);
+			float flakes = texture(noise, chip_uv * 0.71).a * 0.6 + texture(noise, chip_uv * 2.7).g * 0.4;
+			edge = max(edge, (0.12 + 0.06 * patches + 0.55 * flakes * (0.72 + 0.28 * patches)) * look_chips * look_age);
+			bare_tint = mix(base_tint, look_bare, look_age);
+		}
 		float peel = smoothstep(0.42, 0.5, edge);
 		float rim = smoothstep(0.3, 0.42, edge) * (1.0 - peel);
 		if (peel > 0.0) {
-			albedo = mix(albedo, textureGrad(layer_albedo, luv, luv_dx, luv_dy).rgb * base_tint, peel);
+			albedo = mix(albedo, textureGrad(layer_albedo, luv, luv_dx, luv_dy).rgb * bare_tint, peel);
 			nrm = mix(nrm, textureGrad(layer_normal, luv, luv_dx, luv_dy).rgb, peel);
 			vec3 larm = textureGrad(layer_arm, luv, luv_dx, luv_dy).rgb;
 			rough = mix(rough, larm.g, peel);
@@ -141,10 +160,10 @@ void fragment() {
 		float pool = texture(noise, world_position.xz * 0.11).r * 0.6 + texture(noise, world_position.xz * 0.37).g * 0.4;
 		// A coarse surface (asphalt, pavers) holds less standing water than glazed tiles.
 		float damp = smoothstep(0.3, 0.62, pool) * smoothstep(1.0, 0.55, rough);
-		rough = mix(rough, mix(max(rough * 0.5, 0.22), 0.16, damp), look_wet);
+		rough = mix(rough, mix(max(rough * 0.5, 0.22), 0.16, damp), look_wet * (1.0 - look_dry));
 		albedo = mix(albedo, vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), 0.35 * look_wet);
 		albedo *= 1.0 - 0.12 * damp * look_wet;
-		nrm = mix(nrm, vec3(0.5, 0.5, 1.0), damp * 0.65 * look_wet);
+		nrm = mix(nrm, vec3(0.5, 0.5, 1.0), damp * 0.65 * look_wet * (1.0 - look_dry));
 	}
 	albedo *= 1.0 + look_lift * max(look_age, look_wet);
 	if (debug_channel >= 0) {
