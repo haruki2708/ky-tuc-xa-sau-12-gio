@@ -120,7 +120,7 @@ const FLOOR4_ROOM_BOXES: Array[AABB] = [
 ## Building B: stairs at both ends (x -5..49), ground floor y -9.9 to floor 4's ceiling, rooms' back wall z -7 to the
 ## galleries' rail z 3.4.
 const INTERIORS: Array[AABB] = [AABB(Vector3(-5.2, -10.2, -7.1), Vector3(54.4, 13.6, 10.5))]
-const INTERIOR_AMBIENT := 0.22
+const INTERIOR_AMBIENT := 0.26
 const INTERIOR_DAWN := 0.12
 const INTERIOR_BLEND_TIME := 0.6
 ## A camera that moved this far in one frame was placed, not walked (captures, cutscenes): no blend.
@@ -190,6 +190,10 @@ func _ready() -> void:
 	else:
 		_street_lights(scene)
 		_garden_lights(scene)
+		# T-278 (R3): building B (building_b_look.gd).
+		var building_b := scene.get_node_or_null("Campus/BuildingB") as Node3D
+		if building_b != null:
+			(load("res://scenes/levels/campus/building_b_look.gd") as GDScript).call("apply", building_b)
 	if floor4 != null:
 		var fill := OmniLight3D.new()
 		fill.name = "MapLookEastFill"

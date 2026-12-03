@@ -26,5 +26,5 @@ shader_parameter/layer_normal = ExtResource("7")
 shader_parameter/layer_arm = ExtResource("8")
 shader_parameter/layer_scale = 1.11111
 shader_parameter/noise = ExtResource("9")
-shader_parameter/look_tint = Color(0.31, 0.6, 0.43, 1)
+shader_parameter/look_tint = Color(0.35, 0.62, 0.46, 1)
 shader_parameter/look_chips = 1.0
