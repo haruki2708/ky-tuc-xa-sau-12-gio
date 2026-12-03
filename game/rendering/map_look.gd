@@ -111,6 +111,23 @@ const FLOOR4_ROOM_BOXES: Array[AABB] = [
 	AABB(Vector3(38.1, -0.5, -6.925), Vector3(5.74, 4.0, 6.825)),
 ]
 
+## T-278 (R3): the insides of the campus buildings at night (chapters 3-4). The campus world is lit for the outdoors
+## (WORLDS.campus: ambient 0.78, and Dawn, a directional light with no shadow), so indoors every wall was evenly bright
+## and the torch's pool was lost; the pictures have the insides dark between their lamps. While the camera is inside
+## one of INTERIORS (world space; the campus sits at the origin) the ambient light and Dawn go down to these, and the
+## torch goes back to the phone's own beam (D-207), blended over INTERIOR_BLEND_TIME at the doors. Looking out from
+## inside, the grounds are then lit by their lamps only, as in the pictures.
+## Building B: stairs at both ends (x -5..49), ground floor y -9.9 to floor 4's ceiling, rooms' back wall z -7 to the
+## galleries' rail z 3.4.
+const INTERIORS: Array[AABB] = [AABB(Vector3(-5.2, -10.2, -7.1), Vector3(54.4, 13.6, 10.5))]
+const INTERIOR_AMBIENT := 0.26
+const INTERIOR_DAWN := 0.12
+const INTERIOR_BLEND_TIME := 0.6
+## A camera that moved this far in one frame was placed, not walked (captures, cutscenes): no blend.
+const CAMERA_JUMP := 3.0
+## The torch's properties that TORCH replaces outdoors; indoors they are the torch's own (kept in its meta).
+const TORCH_BEAM: Array[String] = ["light_energy", "spot_angle", "spot_angle_attenuation", "spot_attenuation", "spot_range"]
+
 static var enabled := false
 static var ssr := false
 static var _args_read := false
@@ -121,6 +138,9 @@ static var _indoor := false
 ## T-277 (R2): every room box on floor 4 (407 and 401-406, 408) in world space for tune_light's reach clamp.
 static var _room_boxes: Array[AABB] = []
 var _torch_room_weight := 0.0
+var _interior_weight := 0.0
+var _camera_was := Vector3.INF
+var _dawns: Array[DirectionalLight3D] = []
 
 
 ## Whether the look is on. Parts of a scene that are built before this node is ready ask here (rest_real.gd picks
@@ -162,11 +182,18 @@ func _ready() -> void:
 		_world(world, world_name)
 	for light: Light3D in scene.find_children("*", "Light3D", true, false):
 		tune_light(light)
+		if light is DirectionalLight3D and not _indoor:
+			light.set_meta(&"map_look_energy", light.light_energy)
+			_dawns.append(light as DirectionalLight3D)
 	if world_name == "indoor":
 		_moon(scene)
 	else:
 		_street_lights(scene)
 		_garden_lights(scene)
+		# T-278 (R3): building B (building_b_look.gd).
+		var building_b := scene.get_node_or_null("Campus/BuildingB") as Node3D
+		if building_b != null:
+			(load("res://scenes/levels/campus/building_b_look.gd") as GDScript).call("apply", building_b)
 	if floor4 != null:
 		var fill := OmniLight3D.new()
 		fill.name = "MapLookEastFill"
@@ -178,19 +205,68 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _room407.has_volume():
-		return
 	var camera := get_viewport().get_camera_3d()
-	var torch := camera.find_child("Flashlight", true, false) as SpotLight3D if camera != null else null
+	if camera == null:
+		return
+	var at := camera.global_position
+	var jumped := _camera_was == Vector3.INF or at.distance_to(_camera_was) > CAMERA_JUMP
+	_camera_was = at
+	var in_room := _room407.has_volume() and _room407.has_point(at)
+	_torch_room_weight = move_toward(_torch_room_weight, 1.0 if in_room else 0.0, delta / TORCH_BLEND_TIME)
+	var in_building := false
+	if not _indoor:
+		for box: AABB in INTERIORS:
+			in_building = in_building or box.has_point(at)
+	# Room 407 has its own night (T-274, approved as it is with Dawn and the outdoor torch): not an interior here.
+	var goal := 1.0 if in_building and not in_room else 0.0
+	_interior_weight = goal if jumped else move_toward(_interior_weight, goal, delta / INTERIOR_BLEND_TIME)
+	if not _indoor:
+		_light_interior()
+	var torch := camera.find_child("Flashlight", true, false) as SpotLight3D
 	if torch == null:
 		return
-	var inside := _room407.has_point(camera.global_position)
-	_torch_room_weight = move_toward(_torch_room_weight, 1.0 if inside else 0.0, delta / TORCH_BLEND_TIME)
-	# Outside the room: TORCH outdoors; indoors (D-207) the torch's own fall-off, kept the first time it is seen.
-	if not torch.has_meta(&"map_look_attenuation"):
-		torch.set_meta(&"map_look_attenuation", TORCH.spot_attenuation if not _indoor else torch.spot_attenuation)
-	var outside := float(torch.get_meta(&"map_look_attenuation"))
-	torch.spot_attenuation = lerpf(outside, TORCH_ROOM407_ATTENUATION, _torch_room_weight)
+	if not torch.has_meta(&"map_look_beam"):
+		# tune_light keeps the torch's own beam before TORCH replaces it; a torch it never saw is as it is.
+		var own := {}
+		for property: String in TORCH_BEAM:
+			own[property] = torch.get(property)
+		torch.set_meta(&"map_look_beam", own)
+	var beam: Dictionary = torch.get_meta(&"map_look_beam")
+	# Outside room 407: the phone's own beam indoors (chapters 1-2, and inside INTERIORS), TORCH in the open.
+	var own_weight := 1.0 if _indoor else _interior_weight
+	var outside := {}
+	for property: String in TORCH_BEAM:
+		outside[property] = lerpf(float(TORCH[property]), float(beam[property]), own_weight)
+	# room407.gd blends some of these to its ROOM_TORCH from the values it keeps in this meta (the torch's values
+	# when it first saw it): keep them current, and write the torch itself only while the room is not blending it.
+	if not _indoor:
+		if torch.has_meta(&"outside_lighting"):
+			var kept: Dictionary = torch.get_meta(&"outside_lighting")
+			for property: String in TORCH_BEAM:
+				if kept.has(property):
+					kept[property] = outside[property]
+		if _torch_room_weight == 0.0:
+			for property: String in TORCH_BEAM:
+				torch.set(property, outside[property])
+	torch.spot_attenuation = lerpf(float(outside.spot_attenuation), TORCH_ROOM407_ATTENUATION, _torch_room_weight)
+
+
+## The campus world's ambient light and Dawn for _interior_weight (see INTERIORS).
+func _light_interior() -> void:
+	var world := get_viewport().find_world_3d()
+	var environment := world.environment if world != null else null
+	if environment != null:
+		var ambient := lerpf(float(WORLDS.campus.ambient_light_energy), INTERIOR_AMBIENT, _interior_weight)
+		# Room 407 blends the environment to its own from the values it keeps here (room407.gd _blend).
+		if environment.has_meta(&"outside_lighting"):
+			var kept: Dictionary = environment.get_meta(&"outside_lighting")
+			if kept.has("ambient_light_energy"):
+				kept["ambient_light_energy"] = ambient
+		if _torch_room_weight == 0.0:
+			environment.ambient_light_energy = ambient
+	for dawn: DirectionalLight3D in _dawns:
+		if is_instance_valid(dawn):
+			dawn.light_energy = float(dawn.get_meta(&"map_look_energy")) * lerpf(1.0, INTERIOR_DAWN, _interior_weight)
 
 
 func _exit_tree() -> void:
@@ -325,6 +401,10 @@ static func tune_light(light: Light3D) -> void:
 		if _indoor:
 			light.light_color = TORCH.light_color
 		else:
+			var own := {}
+			for property: String in TORCH_BEAM:
+				own[property] = light.get(property)
+			light.set_meta(&"map_look_beam", own)
 			for property: String in TORCH:
 				light.set(property, TORCH[property])
 	elif light is DirectionalLight3D:

@@ -19,3 +19,6 @@ shader_parameter/grime_strength = 0.75
 shader_parameter/wear_strength = 0.7
 shader_parameter/normal_strength = 0.5
 shader_parameter/noise = ExtResource("6")
+shader_parameter/look_tint = Color(0.9, 0.87, 0.82, 1)
+shader_parameter/look_lift = -0.3
+shader_parameter/look_dry = 0.5
