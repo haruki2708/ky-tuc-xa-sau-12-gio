@@ -126,6 +126,8 @@ const INTERIORS: Array[AABB] = [
 	AABB(Vector3(-5.2, -10.2, -7.1), Vector3(54.4, 13.6, 10.5)),
 	AABB(Vector3(169.8, -10.2, 19.8), Vector3(40.4, 5.0, 24.4)),
 	AABB(Vector3(185.8, -10.2, 44.0), Vector3(24.4, 5.0, 8.2)),
+	# T-280 (R7): the library (library/library.tscn at (45, -9.9, 195)): walls x 0-40, z 0-30, roof 9.95 in its space.
+	AABB(Vector3(44.8, -10.1, 194.8), Vector3(40.4, 10.3, 30.4)),
 ]
 const INTERIOR_AMBIENT := 0.26
 const INTERIOR_DAWN := 0.12

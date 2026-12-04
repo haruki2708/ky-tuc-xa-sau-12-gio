@@ -29,3 +29,4 @@ shader_parameter/layer_normal = ExtResource("7")
 shader_parameter/layer_arm = ExtResource("8")
 shader_parameter/layer_scale = 1.11111
 shader_parameter/noise = ExtResource("9")
+shader_parameter/look_weather = 1.0
