@@ -1,5 +1,5 @@
 # T-281 — Đồ vật nhà B theo ảnh GPT: tủ sắt phòng 203, đồ sảnh và phòng quản lý
-- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-211) | Trạng thái: **giao 12/12/2026** | Nhánh: `lane-b/T-281-building-b-props-look`.
+- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-211) | Trạng thái: **xong 12/12/2026, merge `97d10aa2`; full test 1146 đạt / 0 hỏng, check 0 lỗi** | Nhánh: `lane-b/T-281-building-b-props-look`.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-203 (đồ hoạ mới sau công tắc `--look=1`), D-210 (đồ vật R3 hoãn sau R9), D-211 (lane B nhận việc này, không cần card thử).
 - Đọc trước: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md), [`MAP_LOOK_PARAMS.md`](../design/MAP_LOOK_PARAMS.md), [T-278](T-278-map-look-r3-building-b.md) (R3, bảng "Còn lệch" và mục "Chưa làm"), [T-253](T-253-realistic-graphics-wave2.md) (cách đợt 2 dựng tầng 2, sảnh, phòng quản lý).
 
@@ -121,3 +121,10 @@ Godot 4.7.2 chụp lại theo lệnh của card, `RESULT: atlas chapter 3, 20 im
 | `core/test_chapter4` | `RESULT: 15 passed, 0 failed` |
 
 Đã nhả khoá và giữ nguyên hai log cũ của wave6 ngoài Git. Chưa chơi tay, không chạy bot hay đo FPS. Full test và check do integrator chạy khi merge theo card. Không có quyết định thiết kế chờ chủ dự án, không bị chặn.
+
+## Review (integrator, 12/12/2026)
+- Lượt 1 làm khi lane B chưa có ảnh GPT: `build/` không đi qua git, nên integrator chép ảnh GPT, ảnh hiện trạng và ảnh R3 của khu 08, 09 vào `lane-b2`. Từ nay card giao việc theo ảnh phải ghi rõ: integrator chép ảnh vào workspace của lane trước khi giao.
+- Lượt 2 **đạt**. Sảnh (góc 09/01) và phòng quản lý (09/08) sát ảnh GPT: đồng hồ, bảng tin khung gỗ, hộp chìa khoá, bàn có phích, tủ sắt; cửa sổ phòng quản lý vẫn thông. Tủ phòng 203 đúng chỗ, đúng kiểu; màu dưới đèn pin hơi nhạt hơn ảnh GPT (chấp nhận).
+- Khi tắt công tắc: ảnh lệch tối đa 0,02/255, ngang mức chênh giữa hai lần chụp cùng code (0,016/255, do đèn sân nhấp nháy); code mới chỉ chạy khi `--look=1`.
+- Phạm vi sạch: chỉ glb `*_look`, `W2LockerLook`, script Blender, test, 21 dòng trong `building_b_look.gd`; tổng 24.608 tam giác.
+- Full test trên nhánh gộp (`levels/test_t267` chạy riêng): 1146 đạt / 0 hỏng; check 0 lỗi (`build/integrator/T281_full.log`).

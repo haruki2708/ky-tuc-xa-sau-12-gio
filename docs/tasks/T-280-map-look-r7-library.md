@@ -1,5 +1,5 @@
 # T-280 — R7: thư viện ba tầng theo ảnh GPT
-- Lane: integrator | Trạng thái: **xong 12/12/2026, merge `a661e200`; full test 1152 đạt / 0 hỏng, check 0 lỗi** | Model: Opus 5.5.
+- Lane: integrator | Trạng thái: **xong 12/12/2026, merge `a661e200`; full test 1142 đạt / 0 hỏng, check 0 lỗi** | Model: Opus 5.5.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-207 (đèn pin trong nhà dùng chùm cũ), D-208 (việc đồ hoạ do integrator làm), D-210 (làm R7 ngay; integrator quyết đèn pin nhà ăn và R3).
 - Kế hoạch: [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) đợt R7. Thông số chung: [`MAP_LOOK_PARAMS.md`](../design/MAP_LOOK_PARAMS.md).
 - Đích: 20 ảnh `build/graphics/anh_gpt/17_thu_vien/` (chương 4).
@@ -42,6 +42,6 @@ Các góc 04, 09, 10, 12, 13, 19, 20 chỉ nằm trên bảng chung, chưa so ri
 - Test mới `game/tests/levels/test_t280_library_look.gd`:
   - Hộp chứa 14 góc máy trong nhà, không chứa 6 góc ngoài trời.
   - Thông số chỉ nằm ở các uniform `look_*`.
-- Full test: 1152 đạt / 0 hỏng, chạy từng phần, `levels/test_t267` thành phần riêng (xem T-279). Lượt đầu (04/12) bị ngắt sau `test_t263` khi phiên đóng; phần còn lại chạy 11/12 (`T280_full.log`, `T280_full_rest.log`). Hai lần phải gỡ file khoá Godot sót lại, đã kiểm tiến trình giữ khoá không còn chạy.
+- Full test: 1142 đạt / 0 hỏng (12/12 ghi nhầm 1152 do cộng sai; số đúng theo `T280_full.log` và `T280_full_rest.log`), chạy từng phần, `levels/test_t267` thành phần riêng (xem T-279). Lượt đầu (04/12) bị ngắt sau `test_t263` khi phiên đóng; phần còn lại chạy 11/12 (`T280_full.log`, `T280_full_rest.log`). Hai lần phải gỡ file khoá Godot sót lại, đã kiểm tiến trình giữ khoá không còn chạy.
 - Check 0 lỗi (`build/integrator/T280_check.out.log`, 12/12).
 - Chưa đo FPS (D-179, D-202). Không thêm đèn. Chưa chơi thử trong game.
