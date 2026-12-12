@@ -1,5 +1,5 @@
 # T-283 — R9: khép đợt đồ hoạ theo ảnh GPT
-- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-214) | Trạng thái: **giao 12/12/2026** | Nhánh: `lane-b/T-283-map-look-r9-close`.
+- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-214) | Trạng thái: **xong 12/12/2026, merge `b1ad0408`; full test 1157 đạt / 0 hỏng, check 0 lỗi; FPS không đo (D-215)** | Nhánh: `lane-b/T-283-map-look-r9-close`.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-203 (đồ hoạ mới sau `--look=1` cho tới R9), D-176 (chủ dự án chơi thử một lượt khi xong toàn bộ đồ hoạ), D-179/D-202 (FPS), D-214 (R9 giao lane B).
 - **Đọc trước:**
   - [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) (dòng R9 và mục 5);
@@ -142,3 +142,9 @@ Smoke có hai cảnh báo `Light switch has no assigned light.` ở `res://scrip
 **FPS chưa đo.** D-214 còn chờ chủ dự án cho phép qua integrator. Chưa có số R9 để kết luận ngưỡng trung bình 60 FPS ở 1080p. Chỉ kiểm tra nạp script trong scene tạm có autoload của game, không chạy phép đo. Không chạy bot, không export, không đóng gói. Full test, check và bản chơi do integrator làm khi merge. Chưa chơi tay. Đã dọn các file chụp và kiểm tra tạm ở `game/_probe_tmp/`.
 
 **Yêu cầu thay đổi** ngoài lane B chỉ có tài liệu và chú thích. Nhờ integrator cập nhật dòng công tắc trong `docs/design/MAP_LOOK_PARAMS.md` và chú thích đầu `game/scenes/main/chapter1_main.gd` từ mặc định tắt sang bật, tắt bằng `--look=0`. Không có vướng mắc khác.
+
+## Review (integrator, 12/12/2026)
+- **Đạt.** Đồ hoạ mới bật mặc định bằng `MapLook.enabled := true`, tắt bằng `--look=0`. Hai chỉnh tại chỗ (kính và xích cửa nhà B, sơ đồ thư viện) chỉ chạy khi bật. Bốn test cũ đo mốc gốc bằng cách tạm tắt công tắc rồi trả lại; phép so sánh giữ nguyên.
+- Tự chấm 20 khu: 5 đạt, 14 gần đạt, 1 lệch (sân vận động tối theo D-204). Chủ dự án xem ảnh (`lane-b2/build/graphics/anh_r9/index.html`) và duyệt (D-215).
+- Full test trên nhánh gộp: lượt nền bị Claude Code dừng vì thiếu RAM sau `levels/test_t263` (1088 đạt / 0 hỏng); chạy nốt năm nhóm ở nền trước (69 đạt / 0 hỏng). Tổng **1157 đạt / 0 hỏng**; check **0 lỗi** (`build/integrator/T283_full.log`, `T283_rest.log`, `T283_check.out.log`).
+- FPS không đo theo chủ dự án (D-215); xem các chỗ có thể giật trong lượt chơi thử.
