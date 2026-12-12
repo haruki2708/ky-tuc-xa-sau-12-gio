@@ -5,6 +5,7 @@ extends TestCase
 ## All visual: colliders, nodes, anchors, zones, navigation and lights match main (fingerprints below were taken from
 ## main's scenes), PS1 meshes are hidden, never removed, foliage lower than 2 m stays inside T-251's CanopyCollision.
 
+const MAP_LOOK := preload("res://rendering/map_look.gd")
 const TEXTURES := "res://assets/textures/graphics_pilot/realistic_map/wave3/"
 const MODELS := "res://assets/models/graphics_pilot/realistic_map/wave3/"
 const GARDEN := preload("res://scenes/levels/campus/garden.tscn")
@@ -410,8 +411,12 @@ func _chapter(number: int) -> void:
 
 
 func test_light_copy_only_in_chapters_one_and_two() -> void:
+	# T-283: this checks the unlit backdrop, before R2 adds its six lamps.
+	var was_on := MAP_LOOK.is_on()
 	for number in range(1, 5):
+		MAP_LOOK.enabled = false
 		await _chapter(number)
+		MAP_LOOK.enabled = was_on
 		var corridor := scene.get_node("Floor4/Corridor")
 		var backdrop := corridor.get_node("GardenBackdrop") as Node3D
 		assert_eq(backdrop.is_visible_in_tree(), number <= 2, "chapter %d: light copy" % number)
