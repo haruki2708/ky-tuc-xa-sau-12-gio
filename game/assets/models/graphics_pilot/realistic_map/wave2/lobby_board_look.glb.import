@@ -41,40 +41,30 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"W1Alu": {
+"W1Brass": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Alu.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Alu.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
 },
-"W1Black": {
+"W1Iron": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Black.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Black.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Iron.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Iron.tres"
 },
-"W1Cork": {
+"W2BoardLinenLook": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Cork.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Cork.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2BoardLinenLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2BoardLinenLook.tres"
 },
-"W1Notices": {
+"W2FormsLook": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Notices.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Notices.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FormsLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FormsLook.tres"
 },
-"W1PinBlue": {
+"W2LobbyWoodLook": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PinBlue.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PinBlue.tres"
-},
-"W1PinRed": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PinRed.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PinRed.tres"
-},
-"W1Wood": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LobbyWoodLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LobbyWoodLook.tres"
 }
 }
 }

@@ -51,6 +51,16 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
 },
+"W1Notices": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Notices.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Notices.tres"
+},
+"W1PageEdge": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PageEdge.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PageEdge.tres"
+},
 "W1Paper": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Paper.tres",
@@ -61,10 +71,10 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres"
 },
-"W2LockerLook": {
+"W2OfficeSteelLook": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LockerLook.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LockerLook.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2OfficeSteelLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2OfficeSteelLook.tres"
 }
 }
 }

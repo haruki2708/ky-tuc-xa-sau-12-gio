@@ -62,13 +62,14 @@ Như đợt 1 (Painted Plaster Wall, Peeling Painted Wall, Green Metal Rust, Woo
 
 ### `wave2/` — T-281, đồ nhà B khi bật `--look=1`
 
-Lane B của dự án dựng mới sáu mô hình bằng Blender 5.2.2. Codex (GPT 6.3 Astra) viết [script dựng](../../../../../art_source/graphics_upgrade/map_look/t281/build_props.py) và vật liệu, dùng lại bộ dựng của T-250 và T-253. Giấy phép của phần tự dựng theo dự án. Không dùng Tripo, không dùng ảnh AI làm texture.
+Lane B của dự án dựng tám mô hình bằng Blender 5.2.2. Codex (GPT 6.3 Astra) viết [script dựng](../../../../../art_source/graphics_upgrade/map_look/t281/build_props.py) và vật liệu, dùng lại bộ dựng của T-250 và T-253. Giấy phép của phần tự dựng theo dự án. Không dùng Tripo, không dùng ảnh AI làm texture.
 
 | File | Nguồn vật liệu |
 |---|---|
-| `room203_locker_look.glb`, `manager_cabinet_look.glb`, `materials/W2LockerLook.tres` | Sơn xám `paint_grey_*` của T-250 và `room407_shell/noise.png` của T-222, tự vẽ bằng code. Shader vỏ phòng 407. |
-| `lobby_clock_look.glb`, `lobby_board_look.glb` | Mặt số, bần, giấy ghim và kim đồng hồ W1 của T-250. Khung nhôm của T-222. |
-| `lobby_key_box_look.glb`, `manager_side_table_look.glb`, khung lưng bảng tin | Gỗ W1 dùng [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) của Dimitrios Savva và Rico Cilliers, Poly Haven, CC0. Kính W2 của T-253. |
+| `room203_locker_look.glb`, `manager_cabinet_look.glb`, `lobby_key_box_look.glb` | `W2LockerLook` và `W2OfficeSteelLook` dùng sơn `paint_grey_*` của T-250 và `room407_shell/noise.png` của T-222, tự vẽ bằng code. Shader vỏ phòng 407, kính W2 của T-253. |
+| `lobby_board_look.glb`, `lobby_table_look.glb` | Khung và bàn `W2LobbyWoodLook` dùng [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) của Dimitrios Savva và Rico Cilliers. Nền bảng `W2BoardLinenLook` dùng [Rough Linen](https://polyhaven.com/a/rough_linen) của colormass và Rico Cilliers. Cả hai từ Poly Haven, CC0, dùng lại texture phòng 407. |
+| `lobby_clock_look.glb`, `manager_notices_look.glb`, giấy trên bảng, bàn và tủ | `W2DialLook` và `W2FormsLook` dùng `clock_dial.png` và `notices.png` tự vẽ của W1, T-250. Phòng quản lý dùng chung mô hình đồng hồ và hộp chìa với sảnh. |
+| `lobby_thermos_look.glb` | Thân và nắp phích `W2FlaskLook` dùng `aluminium_color.jpg` tự vẽ bằng code của T-222 (Claude Opus 5.5, CC0). |
 
 Các vật liệu W1 còn lại dùng lại trực tiếp từ đợt 1. [Nguồn texture W1](../../../textures/graphics_pilot/realistic_map/wave1/CREDITS.md) và [nguồn texture phòng 407](../../../../../art_source/graphics_upgrade/room407_shell/CREDITS.md) giữ nguyên. Không thêm ảnh texture.
 

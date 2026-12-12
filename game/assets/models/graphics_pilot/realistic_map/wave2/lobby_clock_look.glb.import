@@ -51,11 +51,6 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
 },
-"W1ClockDial": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1ClockDial.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1ClockDial.tres"
-},
 "W1ClockSecond": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1ClockSecond.tres",
@@ -65,6 +60,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres"
+},
+"W2DialLook": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2DialLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2DialLook.tres"
 }
 }
 }

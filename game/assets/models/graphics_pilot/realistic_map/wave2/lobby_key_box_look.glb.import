@@ -51,10 +51,10 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
 },
-"W1Paper": {
+"W1PageEdge": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Paper.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Paper.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PageEdge.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1PageEdge.tres"
 },
 "W1PinBlue": {
 "use_external/enabled": true,
@@ -71,11 +71,6 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres"
 },
-"W1Wood": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres"
-},
 "W1WoodPale": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1WoodPale.tres",
@@ -85,6 +80,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2Glass.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2Glass.tres"
+},
+"W2OfficeSteelLook": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2OfficeSteelLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2OfficeSteelLook.tres"
 }
 }
 }

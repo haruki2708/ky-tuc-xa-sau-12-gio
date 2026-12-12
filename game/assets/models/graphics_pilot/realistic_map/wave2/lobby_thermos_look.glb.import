@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dogtr0vmoocec"
-path="res://.godot/imported/manager_side_table_look.glb-21dbdea14572f0535663bc7bf7ae3d96.scn"
+uid="uid://dc8mitigrlnr2"
+path="res://.godot/imported/lobby_thermos_look.glb-aa4443193aa0b4aa94824f0b9064225e.scn"
 
 [deps]
 
-source_file="res://assets/models/graphics_pilot/realistic_map/wave2/manager_side_table_look.glb"
-dest_files=["res://.godot/imported/manager_side_table_look.glb-21dbdea14572f0535663bc7bf7ae3d96.scn"]
+source_file="res://assets/models/graphics_pilot/realistic_map/wave2/lobby_thermos_look.glb"
+dest_files=["res://.godot/imported/lobby_thermos_look.glb-aa4443193aa0b4aa94824f0b9064225e.scn"]
 
 [params]
 
@@ -46,15 +46,15 @@ _subresources={
 "use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Black.tres",
 "use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Black.tres"
 },
-"W1Brass": {
+"W1Steel": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Steel.tres"
 },
-"W1Wood": {
+"W2FlaskLook": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres",
-"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Wood.tres"
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FlaskLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FlaskLook.tres"
 }
 }
 }
