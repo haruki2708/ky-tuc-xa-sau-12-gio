@@ -13,7 +13,6 @@ func _ready() -> void:
 	var world := $Environment as WorldEnvironment
 	var env := world.environment.duplicate() as Environment
 	env.ambient_light_color = Color(0.94, 0.94, 0.96)
-	env.ambient_light_energy = 0.19
 	env.ssao_enabled = true
 	env.ssao_radius = 0.65
 	env.ssao_intensity = 2.4
@@ -21,7 +20,7 @@ func _ready() -> void:
 	env.ssao_light_affect = 0.35
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 0.85
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.04
 	world.environment = env
 	var lamp := $CeilingLight as OmniLight3D
 	lamp.light_color = Color(0.975, 0.98, 1.0)
@@ -42,32 +41,36 @@ func _ward_materials() -> void:
 			if source == null:
 				continue
 			if not copies.has(source):
-				match source.resource_name:
-					"W9Blanket":
-						var linen := source.duplicate() as BaseMaterial3D
-						linen.albedo_color = Color(0.99, 0.91, 0.88)
-						copies[source] = linen
-					"W9Curtain":
-						var curtain := source.duplicate() as BaseMaterial3D
-						curtain.albedo_color = Color(0.95, 1.21, 0.98)
-						curtain.backlight_enabled = true
-						curtain.backlight = Color(0.29, 0.4, 0.42)
-						copies[source] = curtain
-					"W1Enamel":
-						var grid := source.duplicate() as BaseMaterial3D
-						grid.albedo_color = Color(0.58, 0.56, 0.54)
-						copies[source] = grid
-					"W6Stainless":
-						# Satin handrails in a room with no sky to reflect.
-						var rail := StandardMaterial3D.new()
-						rail.albedo_texture = source.albedo_texture
-						rail.uv1_scale = source.uv1_scale
-						rail.metallic = 0.3
-						rail.roughness = 0.38
-						copies[source] = rail
-					_:
-						continue
-			mesh.set_surface_override_material(i, copies[source])
+				copies[source] = _finish(source)
+			if copies[source] != null:
+				mesh.set_surface_override_material(i, copies[source])
+
+
+func _finish(source: BaseMaterial3D) -> BaseMaterial3D:
+	match source.resource_name:
+		"W9Blanket":
+			var linen := source.duplicate() as BaseMaterial3D
+			linen.albedo_color = Color(0.99, 0.91, 0.88)
+			return linen
+		"W9Curtain":
+			var curtain := source.duplicate() as BaseMaterial3D
+			curtain.albedo_color = Color(0.95, 1.21, 0.98)
+			curtain.backlight_enabled = true
+			curtain.backlight = Color(0.4, 0.5, 0.5)
+			return curtain
+		"W1Enamel":
+			var grid := source.duplicate() as BaseMaterial3D
+			grid.albedo_color = Color(0.58, 0.56, 0.54)
+			return grid
+		"W6Stainless":
+			# Satin handrails in a room with no sky to reflect.
+			var rail := StandardMaterial3D.new()
+			rail.albedo_texture = source.albedo_texture
+			rail.uv1_scale = source.uv1_scale
+			rail.metallic = 0.3
+			rail.roughness = 0.38
+			return rail
+	return null
 
 
 func set_companions_visible(value: bool) -> void:
