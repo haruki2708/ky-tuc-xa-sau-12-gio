@@ -1,7 +1,7 @@
 extends RefCounted
 ## T-278 (R3 of docs/design/MAP_REALISM_PLAN.md; D-200, D-208): building B's stairs, halls and lobby in the look of the
 ## owner's reference pictures (build/graphics/anh_gpt/05_cau_thang_chinh .. 09_tang_1_sanh). Used only while MapLook
-## is on (`-- --look=1`), which calls apply() for the campus scene; with it off building B is as before.
+## is on (the default since R9). With `-- --look=0` building B is as before.
 ##
 ## Here: the collapsed stairs. The wave-1 stair models pile their rubble from low-polygon shards; the look draws
 ## rebuilt piles in their place (art_source/graphics_upgrade/map_look/r3/build_r3_rubble.py: the same pieces in the
@@ -32,6 +32,8 @@ static func apply(building: Node3D) -> void:
 		old.get_parent().add_child(model)
 		old.visible = false
 
+	_main_door(building.get_node_or_null("MainDoor") as Node3D)
+
 	# T-281: the backs of the furniture sit just clear of the skirting. The hall
 	# mounts start at the plaster face. Keep all coordinates local to BuildingB.
 	var props := Node3D.new()
@@ -50,6 +52,32 @@ static func apply(building: Node3D) -> void:
 	_prop(props, "manager_key_box", Vector3(0.164, -8.35, -2.79), 90.0, "lobby_key_box")
 	_prop(props, "manager_clock", Vector3(0.164, -7.57, -3.60), 90.0, "lobby_clock")
 	_prop(props, "manager_cabinet", Vector3(0.178, -9.898, -4.39), 90.0)
+
+
+## T-283, lobby views 05-06. The push bar hid the padlock from inside and the
+## torch washed out the glass. Keep the loops around the same outside handles.
+static func _main_door(door: Node3D) -> void:
+	if door == null:
+		return
+	# Only the visual moves. The door still owns the lock state and the hinges.
+	var chain := door.get_node("Chains/Model") as Node3D
+	chain.position = Vector3(0.02, 0.16, 0.0)
+	for mesh: MeshInstance3D in door.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null:
+			continue
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if source == null or source.resource_name not in ["W2Glass", "W1Steel", "W1Brass"]:
+				continue
+			var finish := source.duplicate() as StandardMaterial3D
+			if source.resource_name == "W2Glass":
+				finish.albedo_color = Color(0.28, 0.32, 0.31, 0.105)
+				finish.roughness = 0.23
+				finish.metallic_specular = 0.28
+			else:
+				finish.metallic = 0.42
+				finish.roughness = 0.32
+			mesh.set_surface_override_material(i, finish)
 
 
 static func _prop(parent: Node3D, id: String, at: Vector3, yaw: float = 0.0, asset: String = "") -> Node3D:
