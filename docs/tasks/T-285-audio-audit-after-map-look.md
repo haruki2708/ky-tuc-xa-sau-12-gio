@@ -1,5 +1,5 @@
 # T-285 — Rà âm thanh sau đồ hoạ mới (R0–R9): chỉ khảo sát và đề xuất
-- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **giao 13/12/2026** | Nhánh: `lane-e/T-285-audio-audit-after-map-look`.
+- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **xong 13/12/2026 (báo cáo), merge vào main; chờ chủ dự án chọn các đề xuất** | Nhánh: `lane-e/T-285-audio-audit-after-map-look`.
 - Đọc trước: [`BAN_GIAO_LANE_C_E_2026-12-13.md`](../handoff/BAN_GIAO_LANE_C_E_2026-12-13.md), `AGENTS.md`, [T-234](T-234-audio-audit-after-graphics.md) (lần rà trước, 08/11: xem cách làm và kết quả để không làm lại), [T-244](T-244-hinged-door-sounds.md), `docs/design/MAP_REALISM_PLAN.md` (đợt R0–R9 đổi những gì), `game/audio/CREDITS.md`.
 - **Lượt này chỉ đo, kiểm tĩnh và báo cáo. Không đổi tiếng nào, không dời nguồn âm nào, không sửa file âm thanh.** Chủ dự án thích âm thanh nhỏ, nhẹ.
 
@@ -154,3 +154,10 @@ RESULT: 133 passed, 0 failed
 ```
 
 - Blocked: không.
+
+## Review (integrator, 13/12/2026)
+- **Đạt.** Chỉ sửa card; test `audio` 133/0 (lane E).
+- Integrator kiểm lại hai lỗi thật (không phải lựa chọn thiết kế):
+  1. `chapter3_director.gd` tạo `Ch3Environment` bằng code mà không gán `insect_emitters`, `scream_points`, nên tiếng côn trùng sân vẫn kêu ở tầng 4 chương 3–4 và tiếng hét xa không chạy. Có từ trước, không do R0–R9.
+  2. `library.tscn` `Stairs0`, `Stairs1` thiếu `metadata/surface`, nên bước chân rơi về `concrete` và to hơn.
+- Các đề xuất ở mục 4 của Handoff chờ chủ dự án chọn; sau đó integrator viết card sửa.
