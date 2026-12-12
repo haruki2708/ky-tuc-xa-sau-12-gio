@@ -1,0 +1,73 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://pcq7b6v8td5w"
+path="res://.godot/imported/lobby_board_look.glb-0994b175c2e0046d0c40fd4c9b0e5fb9.scn"
+
+[deps]
+
+source_file="res://assets/models/graphics_pilot/realistic_map/wave2/lobby_board_look.glb"
+dest_files=["res://.godot/imported/lobby_board_look.glb-0994b175c2e0046d0c40fd4c9b0e5fb9.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"W1Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Brass.tres"
+},
+"W1Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Iron.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave1/materials/W1Iron.tres"
+},
+"W2BoardLinenLook": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2BoardLinenLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2BoardLinenLook.tres"
+},
+"W2FormsLook": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FormsLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2FormsLook.tres"
+},
+"W2LobbyWoodLook": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LobbyWoodLook.tres",
+"use_external/path": "res://assets/models/graphics_pilot/realistic_map/wave2/materials/W2LobbyWoodLook.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

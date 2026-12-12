@@ -17,6 +17,7 @@ const PILES := [
 	["MainStairs/W1Stairs", "Upper", "main_stairs_upper_look.glb"],
 ]
 const PILE_PREFIX := "MapLook"
+const WAVE2 := "res://assets/models/graphics_pilot/realistic_map/wave2/"
 
 
 static func apply(building: Node3D) -> void:
@@ -30,3 +31,32 @@ static func apply(building: Node3D) -> void:
 		# The look model is in the stairs model's own space, as the node it stands in for.
 		old.get_parent().add_child(model)
 		old.visible = false
+
+	# T-281: the backs of the furniture sit just clear of the skirting. The hall
+	# mounts start at the plaster face. Keep all coordinates local to BuildingB.
+	var props := Node3D.new()
+	props.name = "MapLookProps"
+	building.add_child(props)
+	_prop(props, "room203_locker", Vector3(16.40, -6.598, -2.81), -90.0)
+	# 09/01: the clock hangs above the keys. The console ends at z = 0.383,
+	# before the navigation strip at z = 0.5. Its top is 0.897 m above its feet.
+	_prop(props, "lobby_clock", Vector3(17.31, -7.66, 0.084)).scale = Vector3.ONE * 0.82
+	_prop(props, "lobby_board", Vector3(16.40, -8.17, 0.084))
+	_prop(props, "lobby_key_box", Vector3(17.29, -8.24, 0.084))
+	var table := _prop(props, "lobby_table", Vector3(16.76, -9.898, 0.098))
+	_prop(props, "lobby_thermos", table.position + Vector3(-0.14, 0.897, 0.143))
+	# 09/08: use the dark frame on W2ManagerRoom as the backing for the notices.
+	_prop(props, "manager_notices", Vector3(0.236, -8.325, -2.025), 90.0)
+	_prop(props, "manager_key_box", Vector3(0.164, -8.35, -2.79), 90.0, "lobby_key_box")
+	_prop(props, "manager_clock", Vector3(0.164, -7.57, -3.60), 90.0, "lobby_clock")
+	_prop(props, "manager_cabinet", Vector3(0.178, -9.898, -4.39), 90.0)
+
+
+static func _prop(parent: Node3D, id: String, at: Vector3, yaw: float = 0.0, asset: String = "") -> Node3D:
+	var path := WAVE2 + (id if asset.is_empty() else asset) + "_look.glb"
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	model.name = id
+	model.position = at
+	model.rotation_degrees.y = yaw
+	parent.add_child(model)
+	return model
