@@ -2,14 +2,15 @@
 
 Từ D-164, integrator tự giao card và chạy lane ở chế độ ngầm. Chủ dự án không phải dán prompt từ `lane-*.md` nữa (vẫn dán tay được nếu muốn, các prompt cũ giữ nguyên).
 
+**12/12/2026, D-211:** `chay_lane.ps1` chỉ còn lane B và E (Codex). Lane C (Gemini) chủ dự án dán prompt (`mo_agy_lane_c.cmd`). Lane A đã nghỉ (19/11). Ghi chú 12/11 dưới đây về lane B Claude không còn đúng.
+
 **12/11/2026, chủ dự án chỉnh:** integrator chỉ điều khiển các phiên **Codex (lane A, C, E)**. **Lane B (Claude) chủ dự án tự dán prompt** như cũ: integrator viết prompt vào `lane-b.md` rồi báo chủ dự án, không gọi `chay_lane.ps1 -Lane B`.
 
 ## 1. Đăng nhập của từng lane (chủ dự án đã đặt sẵn, không cần đăng nhập lại)
 | Lane | Workspace | Đăng nhập |
 |---|---|---|
-| A | `D:\GAME_WORK\lane-a2` | Codex, `CODEX_HOME=%USERPROFILE%\.codex-accountA` |
-| B | `D:\GAME_WORK\lane-b2` | Claude Code, `CLAUDE_CONFIG_DIR=D:\ClaudeConfig\lane-b` |
-| C | `D:\GAME_WORK\lane-c2` | Codex, `CODEX_HOME=%USERPROFILE%\.codex-accountC` |
+| B | `D:\GAME_WORK\lane-b2` | Codex GPT 6.3 Astra, `CODEX_HOME=%USERPROFILE%\.codex-accountC` (D-211) |
+| C | `D:\GAME_WORK\lane-c2` | Gemini, Antigravity `agy` (D-211): chủ dự án dán prompt, không chạy bằng script |
 | E | `D:\GAME_WORK\lane-e2` | Codex, `CODEX_HOME=%USERPROFILE%\.codex-accountB` (tài khoản GPT từng làm lane B) |
 
 - Codex chạy với `-c cli_auth_credentials_store=file` như chủ dự án vẫn dùng.
