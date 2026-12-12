@@ -469,6 +469,9 @@ Commit nhỏ "T-277: ...", push nhánh, không push main, không mở PR. Cập 
 Cuối phiên báo ngắn bằng tiếng Việt: xong gì, commit, bảng ba cột ở đâu, kết quả so phòng 407, dòng RESULT test lọc, có bị chặn không.
 ```
 
+## 1y. D-211 (12/12/2026): lane B nay là Codex, GPT 6.3 Astra (tài khoản GPT của lane C cũ, `.codex-accountC`), ở `D:\GAME_WORK\lane-b2`
+Integrator chạy lane B ngầm: `pwsh D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-281 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-281.txt`. Chủ dự án không dán prompt. Mở tay nếu cần: `D:\GAME_WORK\mo_codex_lane_b.cmd`. Việc đầu: [T-281](../tasks/T-281-building-b-props-look.md) (đồ vật nhà B). Gemini (Antigravity) chuyển sang lane C (`lane-c.md`). Các mục 1v–1x (agy) không dán nữa.
+
 ## 2. Prompt giao việc (integrator điền T-xxx)
 ```text
 Việc mới cho lane B: <T-xxx> — đọc docs/tasks/<file card>.md.
