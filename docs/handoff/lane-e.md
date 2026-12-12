@@ -4,6 +4,22 @@
 >
 > Lịch sử: E cũ (GPT Plus) làm âm thanh đến 10/10; D-078 cho E nghỉ, lane F nhận âm thanh (GPT Plus, rồi Claude Code web từ D-108); D-141 lane F dừng, âm thanh trở lại tên E. Tài liệu cũ ghi "lane F" sở hữu âm thanh thì hiểu là lane E. Tác giả, nguồn asset trong credits giữ nguyên. Prompt cũ của E xem lịch sử git của file này.
 
+> **13/12/2026, D-216:** lane E là **Gemini, gói Google AI Pro, `gemini-4-neon`**, trên Antigravity CLI, workspace `D:\GAME_WORK\lane-e2` (không còn là Codex; D-212 bị thay). Mở bằng `D:\GAME_WORK\mo_agy_lane_e.cmd` (lần đầu `mo_agy_lane_e.cmd login`); đăng nhập lưu riêng ở `D:\AgyHome\lane-e`. Chủ dự án dán prompt. Bàn giao chung: [BAN_GIAO_LANE_C_E_2026-12-13.md](BAN_GIAO_LANE_C_E_2026-12-13.md). Các mục cũ dưới đây (Codex, T-234, T-244) là lịch sử, không dán.
+
+## 00. Prompt nhận việc cho lane E mới (D-216, dán nguyên khối, phiên đầu): T-285
+```text
+Bạn là agent lane E (âm thanh) của game "Ký túc xá sau 12 giờ" (Godot 4.7.2, GDScript), chạy trên Antigravity CLI với gemini-4-neon (gói Google AI Pro). Từ 13/12/2026 (D-216) bạn nhận lane E (âm thanh).
+Bạn KHÔNG phải integrator. Integrator là Claude Code ở D:\GAME_DEMO: review và merge vào main. Chủ dự án quyết mọi việc thiết kế.
+Trả lời và viết tài liệu bằng tiếng Việt; code, comment, commit message bằng tiếng Anh.
+Chỉ làm trong D:\GAME_WORK\lane-e2. Không mở, không sửa D:\GAME_DEMO hay workspace của lane khác.
+
+1. Ở D:\GAME_WORK\lane-e2: git status. Có thay đổi chưa commit thì DỪNG, liệt kê và hỏi chủ dự án, không xoá gì. Nếu sạch: git fetch origin, git switch main, git pull --ff-only, git lfs pull, rồi git switch -c lane-e/T-285-audio-audit-after-map-look.
+2. Đọc kỹ docs/handoff/BAN_GIAO_LANE_C_E_2026-12-13.md (dự án, tiến độ, ai làm gì, luật, việc của lane bạn), rồi AGENTS.md, CLAUDE.md, đoạn "Cập nhật lần cuối" đầu docs/STATUS.md (khoảng 3000 ký tự), docs/DECISIONS.md từ D-199 tới D-216.
+3. Làm card docs/tasks/T-285-audio-audit-after-map-look.md: đúng phạm vi và luật trong card, kiểm tra như mục "Kiểm tra trước khi bàn giao", viết Handoff, commit, push nhánh.
+Luật Lượt Godot: khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt tạo bằng CreateNew; có khoá của người khác thì chờ; xoá khoá của mình khi xong, kể cả khi lỗi. Chạy Godot ở nền trước. Không chạy bot, không đo FPS.
+Gặp quyết định thiết kế thì hỏi chủ dự án. Cuối cùng báo lại bằng tiếng Việt, ngắn: bạn hiểu lane mình làm gì, xong gì, nhánh, commit, dòng RESULT test, phần chờ chủ dự án, có bị chặn không.
+```
+
 ## 0. Cài đặt cho chủ dự án (làm một lần)
 1. Trong cửa sổ Codex đang dùng cho lane B, kết thúc phiên (agent đã bàn giao T-229 xong). **Không dùng tiếp thư mục `D:\GAME_WORK\lane-b2`**: thư mục này từ nay của Claude lane B.
 2. Mở terminal mới, `cd D:\GAME_WORK`, chạy `codex` bằng **đúng tài khoản GPT đã làm lane B**. Workspace `lane-e2` chưa có; agent tự clone ở bước 1 của prompt.

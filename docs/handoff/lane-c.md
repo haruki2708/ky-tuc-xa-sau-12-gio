@@ -4,20 +4,20 @@
 >
 > **07/11/2026, D-141:** lane B chuyển cho một tài khoản Claude, âm thanh là lane E (tài khoản GPT từng làm B). Lane C giữ nguyên. Việc hiện tại: **T-232 sửa bot chương 2–3, menu F9 chương 4**.
 
-> **12/12/2026, D-211:** lane C nay là **Gemini trên Antigravity CLI** (`agy --model gemini-4-neon-xhigh --dangerously-skip-permissions`), workspace `D:\GAME_WORK\lane-c2`, mở bằng `D:\GAME_WORK\mo_agy_lane_c.cmd`; chủ dự án dán prompt. Tài khoản GPT của lane C cũ chuyển sang lane B. Chưa có việc; prompt nhận bàn giao ở mục 0.
+> **13/12/2026, D-216:** lane C là **Gemini, gói Google AI Ultra, `gemini-4-neon-xhigh`**, trên Antigravity CLI, workspace `D:\GAME_WORK\lane-c2`. Mở bằng `D:\GAME_WORK\mo_agy_lane_c.cmd` (lần đầu `mo_agy_lane_c.cmd login`); đăng nhập lưu riêng ở `D:\AgyHome\lane-c`, không đụng tài khoản Gemini khác. Chủ dự án dán prompt. Bàn giao chung: [BAN_GIAO_LANE_C_E_2026-12-13.md](BAN_GIAO_LANE_C_E_2026-12-13.md). Các mục cũ dưới đây (T-232…) là lịch sử, không dán.
 
-## 0. Prompt nhận bàn giao cho Gemini (D-211, dán nguyên khối, phiên đầu)
+## 0. Prompt nhận việc cho lane C mới (D-216, dán nguyên khối, phiên đầu): T-284
 ```text
-Bạn là agent lane C (QA và công cụ) của game "Ký túc xá sau 12 giờ" (Godot 4.7.2, GDScript), chạy trên Antigravity CLI. Từ hôm nay (D-211, 12/12/2026) bạn chuyển từ lane B sang lane C. Workspace mới của bạn: D:\GAME_WORK\lane-c2 (không còn là lane-b2; lane B nay là Codex GPT 6.3 Astra).
-Bạn KHÔNG phải integrator. Integrator là Claude Code (Opus 5.5) ở D:\GAME_DEMO: review và merge vào main. Chủ dự án quyết mọi việc thiết kế.
+Bạn là agent lane C (QA và công cụ) của game "Ký túc xá sau 12 giờ" (Godot 4.7.2, GDScript), chạy trên Antigravity CLI với gemini-4-neon-xhigh (gói Google AI Ultra). Từ 13/12/2026 (D-216) bạn nhận lane C (QA và công cụ).
+Bạn KHÔNG phải integrator. Integrator là Claude Code ở D:\GAME_DEMO: review và merge vào main. Chủ dự án quyết mọi việc thiết kế.
 Trả lời và viết tài liệu bằng tiếng Việt; code, comment, commit message bằng tiếng Anh.
-Chỉ làm trong D:\GAME_WORK\lane-c2. Không mở, không sửa D:\GAME_DEMO, lane-b2 hay workspace của lane khác.
+Chỉ làm trong D:\GAME_WORK\lane-c2. Không mở, không sửa D:\GAME_DEMO hay workspace của lane khác.
 
-PHIÊN NÀY CHỈ NHẬN BÀN GIAO, CHƯA CÓ VIỆC. Không sửa file, không commit, không push, không chạy Godot.
-1. Ở D:\GAME_WORK\lane-c2: git status. Nhánh hiện tại là lane-c/T-252-floor4-rooms-sample (việc cũ, đã bỏ ở D-168). Nếu có thay đổi chưa commit: DỪNG, liệt kê và hỏi chủ dự án. Nếu sạch: git fetch origin, git switch main, git pull --ff-only, git lfs pull.
-2. Đọc: CLAUDE.md, AGENTS.md (luật "Lượt Godot" mục 4), docs/STATUS.md (chỉ đoạn "Cập nhật lần cuối", khoảng 3000 ký tự đầu), docs/DECISIONS.md D-199 tới D-211, docs/handoff/lane-c.md, docs/handoff/DIEU_KHIEN_LANE.md, docs/tasks/T-236-run-bots-ch2-ch3.md (T-238 bot sân vận động đang hoãn, D-184), danh sách tools/*.ps1 và game/tests/.
-3. Báo lại cho chủ dự án bằng tiếng Việt, ngắn: lane C làm gì, được sửa thư mục nào, luật nào quan trọng nhất; dự án đang ở đâu (đợt đồ hoạ R0–R9, công tắc --look=1); các bot và công cụ test hiện có; kết quả bước 1; câu hỏi nếu có.
-Sau đó chờ integrator giao card. Không tự nhận việc.
+1. Ở D:\GAME_WORK\lane-c2: git status. Có thay đổi chưa commit thì DỪNG, liệt kê và hỏi chủ dự án, không xoá gì. Nếu sạch: git fetch origin, git switch main, git pull --ff-only, git lfs pull, rồi git switch -c lane-c/T-284-full-test-parts-tool.
+2. Đọc kỹ docs/handoff/BAN_GIAO_LANE_C_E_2026-12-13.md (dự án, tiến độ, ai làm gì, luật, việc của lane bạn), rồi AGENTS.md, CLAUDE.md, đoạn "Cập nhật lần cuối" đầu docs/STATUS.md (khoảng 3000 ký tự), docs/DECISIONS.md từ D-199 tới D-216.
+3. Làm card docs/tasks/T-284-full-test-parts-tool.md: đúng phạm vi và luật trong card, kiểm tra như mục "Kiểm tra trước khi bàn giao", viết Handoff, commit, push nhánh.
+Luật Lượt Godot: khoá D:\GAME_WORK\GODOT_DANG_CHAY.txt tạo bằng CreateNew; có khoá của người khác thì chờ; xoá khoá của mình khi xong, kể cả khi lỗi. Chạy Godot ở nền trước. Không chạy bot, không đo FPS.
+Gặp quyết định thiết kế thì hỏi chủ dự án. Cuối cùng báo lại bằng tiếng Việt, ngắn: bạn hiểu lane mình làm gì, xong gì, nhánh, commit, dòng RESULT test, phần chờ chủ dự án, có bị chặn không.
 ```
 
 ## 1. Prompt giao việc hiện tại: T-232 sửa bot chương 2–3, menu F9 chương 4 (dán nguyên khối, phiên mới)

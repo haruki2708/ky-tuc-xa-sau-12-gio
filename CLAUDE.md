@@ -12,7 +12,7 @@ All: the owner speaks Vietnamese; answer and write docs in Vietnamese, code/comm
 
 ## Integrator notes (only in `D:\GAME_DEMO`)
 - State: `docs/STATUS.md`; decisions: `docs/DECISIONS.md`; owner-facing map: `docs/ROADMAP.md` (update at each milestone).
-- Lanes now (D-211, 12/12/2026): **B environment/3D = Codex GPT 6.3 Astra** (account C, `lane-b2`, integrator runs it or the owner pastes); **C QA/tools = Gemini on Antigravity** (`lane-c2`, owner pastes); E audio = Codex (`lane-e2`); A and HARU retired 19/11. Older: lanes (D-139, D-141): A gameplay and C QA/tools are GPT accounts on Codex CLI (`lane-a2`, `lane-c2`); B is a Claude Code account (`lane-b2`); E audio is a GPT account on Codex CLI (`lane-e2`); D UI is Gemini in Antigravity (`lane-d`).
+- Lanes now (D-211, D-216, 13/12/2026): **B environment/3D = Codex GPT 6.3 Astra** (account C, `lane-b2`, integrator runs it or the owner pastes); **C QA/tools = Gemini Google AI Ultra, `gemini-4-neon-xhigh`** (`lane-c2`); **E audio = Gemini Google AI Pro, `gemini-4-neon`** (`lane-e2`); C and E run on Antigravity, each with its own login in `D:\AgyHome\lane-<x>` (`D:\GAME_WORK\mo_agy_lane_c.cmd`, `mo_agy_lane_e.cmd`), the owner pastes their prompts; A and HARU retired 19/11. Older: lanes (D-139, D-141): A gameplay and C QA/tools are GPT accounts on Codex CLI (`lane-a2`, `lane-c2`); B is a Claude Code account (`lane-b2`); E audio is a GPT account on Codex CLI (`lane-e2`); D UI is Gemini in Antigravity (`lane-d`).
 - Merge flow:
   1. `git fetch`
   2. Review the diff of `origin/lane-x/T-xxx` against `main`: scope, tests, quality.
