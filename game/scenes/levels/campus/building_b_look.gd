@@ -17,6 +17,7 @@ const PILES := [
 	["MainStairs/W1Stairs", "Upper", "main_stairs_upper_look.glb"],
 ]
 const PILE_PREFIX := "MapLook"
+const WAVE2 := "res://assets/models/graphics_pilot/realistic_map/wave2/"
 
 
 static func apply(building: Node3D) -> void:
@@ -30,3 +31,23 @@ static func apply(building: Node3D) -> void:
 		# The look model is in the stairs model's own space, as the node it stands in for.
 		old.get_parent().add_child(model)
 		old.visible = false
+
+	# T-281: the backs of the furniture sit just clear of the skirting. The hall
+	# mounts start at the plaster face. Keep all coordinates local to BuildingB.
+	var props := Node3D.new()
+	props.name = "MapLookProps"
+	building.add_child(props)
+	_prop(props, "room203_locker", Vector3(16.40, -6.598, -2.98), -90.0)
+	_prop(props, "lobby_clock", Vector3(17.10, -7.50, 0.084))
+	_prop(props, "lobby_board", Vector3(17.10, -8.36, 0.084))
+	_prop(props, "lobby_key_box", Vector3(4.03, -8.34, 0.084))
+	_prop(props, "manager_cabinet", Vector3(0.178, -9.898, -5.77), 90.0)
+	_prop(props, "manager_side_table", Vector3(1.34, -9.898, -7.47))
+
+
+static func _prop(parent: Node3D, id: String, at: Vector3, yaw: float = 0.0) -> void:
+	var model := (load(WAVE2 + id + "_look.glb") as PackedScene).instantiate() as Node3D
+	model.name = id
+	model.position = at
+	model.rotation_degrees.y = yaw
+	parent.add_child(model)
