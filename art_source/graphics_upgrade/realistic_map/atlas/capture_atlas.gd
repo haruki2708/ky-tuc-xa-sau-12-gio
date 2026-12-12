@@ -2,11 +2,11 @@ extends Node3D
 ## Stills of the whole map as main has it (owner's request, 24/11/2026): every area once, in the real chapter scenes,
 ## director held, HUD and player hidden, lights as the chapter opens. The owner compares them with generated pictures.
 ## Copy with capture_atlas.tscn into game/_probe_tmp/ and run one chapter per Godot (Lượt Godot):
-##   godot --path game res://_probe_tmp/capture_atlas.tscn -- --chapter=1|3|4 [--only=<area or id>,...]
-## Writes build/graphics/anh_hien_trang/<area>/ch<N>_<id>[_den_pin|_den_tuyp].jpg at 1920 x 1080.
+##   godot --path game res://_probe_tmp/capture_atlas.tscn -- --chapter=1|3|4 [--only=<area or id>,...] [--look=0] [--out=<folder>]
+## Writes build/graphics/<folder>/<area>/ch<N>_<id>[_den_pin|_den_tuyp].jpg at 1920 x 1080.
 ## The views are the ones the ten waves, T-255 and T-256 were reviewed with, plus room 407's own.
-const OUTPUT := "res://../build/graphics/anh_hien_trang/"
-## T-273: with `--look=1` (rendering/map_look.gd) send the stills to `--out=<folder under build/graphics>`.
+const MAP_LOOK := preload("res://rendering/map_look.gd")
+const OUTPUT := "res://../build/graphics/"
 const RESOLUTION := Vector2i(1920, 1080)
 const WARD_Y := 300.0
 
@@ -283,7 +283,9 @@ func _snap(area: String, file: String) -> void:
 	for frame in range(40):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var folder := OUTPUT.replace("anh_hien_trang", _arg("out", "anh_hien_trang")) + area + "/"
+	# R9 defaults to the new look. Do not overwrite the before column with it.
+	var fallback := "anh_r9" if MAP_LOOK.is_on() else "anh_hien_trang"
+	var folder := OUTPUT.path_join(_arg("out", fallback)).path_join(area) + "/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var image: Image = get_viewport().get_texture().get_image()
 	image.save_jpg(folder + file, 0.92)

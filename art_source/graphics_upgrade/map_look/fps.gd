@@ -2,12 +2,13 @@ extends Node3D
 ## T-273 (R0 of docs/design/MAP_REALISM_PLAN.md): FPS with the reference-picture look (rendering/map_look.gd) off
 ## and on. From the T-260 script (art_source/graphics_upgrade/occlusion/fps.gd), same views plus the R0 pilot
 ## views. MapLook cannot be switched back off inside a run (it scales lights in place), so each Godot measures
-## one mode: no argument for off, `--look=1` for on. Occlusion culling stays as the game ships it (on, D-174).
+## one mode: `--look=0` for off, `--look=1` for on (default since R9). Occlusion culling stays on (D-174).
 ## Copy to game/_probe_tmp/t273_fps.gd with a t273_fps.tscn whose root Node3D carries it (never commit there):
-##   godot --path game res://_probe_tmp/t273_fps.tscn -- --chapter=1|3 [--look=1] --out=<json>
+##   godot --path game res://_probe_tmp/t273_fps.tscn -- --chapter=1|3 --look=0|1 --out=<json>
 ## Real chapter scene, director held, HUD and player hidden, sound muted, 1920 x 1080, vsync off. A first pass
 ## shows every view for a moment so shaders compile before anything is timed (each run starts cold, and the
 ## look adds SSAO, glow and a sky shader); then each view: 90 frames to settle, 240 measured.
+const MAP_LOOK := preload("res://rendering/map_look.gd")
 const RESOLUTION := Vector2i(1920, 1080)
 const PREPASS := 30
 const FIRST_WARMUP := 300
@@ -88,7 +89,7 @@ func _run() -> void:
 	get_window().size = RESOLUTION
 	get_viewport().scaling_3d_scale = 1.0
 	var chapter := _arg("chapter", "3").to_int()
-	var look := _arg("look", "0").to_int() != 0
+	var look := MAP_LOOK.is_on()
 	var out := _arg("out", "")
 	AudioServer.set_bus_mute(0, true)
 	Chapter1Director.resume_checkpoint = &""

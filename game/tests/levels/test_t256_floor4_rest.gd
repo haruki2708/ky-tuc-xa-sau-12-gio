@@ -4,6 +4,7 @@ extends TestCase
 ## collider of those scenes prints as main had it (main 8aad1c3, before T-256), old nodes and anchors stay where they
 ## were, the PS1 pictures are hidden not freed, and a body still walks where it walked.
 
+const MAP_LOOK := preload("res://rendering/map_look.gd")
 const FLOOR := preload("res://scenes/levels/floor4/floor4.tscn")
 const WASHROOM_MESHES: Array[String] = ["Shell", "Stalls", "Trough", "Fixtures", "Props", "MirrorStain"]
 const KEPT_WASHROOM: Array[String] = ["Floor", "WestWall", "BackWall", "EastWall", "Ceiling", "EntranceWest",
@@ -63,7 +64,11 @@ static func collider_print(root: Node, skip: Callable = Callable()) -> String:
 
 
 func test_washroom_colliders_and_nodes_are_main_s() -> void:
+	# T-283: measure the original washroom lamp before R2 tunes it in _ready.
+	var was_on := MAP_LOOK.is_on()
+	MAP_LOOK.enabled = false
 	var floor4 := _spawn()
+	MAP_LOOK.enabled = was_on
 	await wait_frames(3)
 	var washroom := floor4.get_node("Washroom") as Node3D
 	var print_now := collider_print(washroom)
@@ -330,7 +335,11 @@ const CCTV_PRINT := "183ee0a9a58dbbf45d9ff020dd4f5428"
 func test_cctv_corridor_set_is_real_and_keeps_its_contract() -> void:
 	var set_root := (load(CCTV) as PackedScene).instantiate() as Node3D
 	fixtures.append(set_root)
+	# The T-256 reference is the tube before R8's stage lighting.
+	var was_on := MAP_LOOK.is_on()
+	MAP_LOOK.enabled = false
 	tree.root.add_child(set_root)
+	MAP_LOOK.enabled = was_on
 	await wait_frames(2)
 	var corridor := set_root.get_node("Corridor") as Node3D
 	var print_now := collider_print(corridor)

@@ -8,6 +8,7 @@ extends TestCase
 ## 106's desk lamp are in the frame; the ceilings (a room <= 160,000 triangles, a wave-10 glb < 5,000) hold; wave 10's
 ## textures import VRAM compressed, at most 512 px.
 
+const MAP_LOOK := preload("res://rendering/map_look.gd")
 const SET := "res://scenes/levels/cctv/cctv_set.tscn"
 ## T-256's collider print (the same rows), so the two tests read colliders the same way.
 const T256 := preload("res://tests/levels/test_t256_floor4_rest.gd")
@@ -66,7 +67,11 @@ func _spawn() -> Node3D:
 
 
 func test_rooms_keep_main_s_colliders_cameras_and_markers() -> void:
+	# T-283: use the original lamp energies and ranges. T-282 tests the R8 values.
+	var was_on := MAP_LOOK.is_on()
+	MAP_LOOK.enabled = false
 	var set_root := _spawn()
+	MAP_LOOK.enabled = was_on
 	await wait_frames(2)
 	for number: String in ROOMS:
 		var room := set_root.get_node("Room" + number) as Node3D

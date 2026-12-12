@@ -12,6 +12,7 @@ extends Node3D
 ## - The insides' shells, the stairs and the barricade draw for a camera in the library or within INTERIOR_REACH metres of its
 ##   walls; the ground floor's grilles, the drains' slotted covers, the window frames and the roof's tanks within RANGES of their centres.
 ## - Small and flat things cast no shadow (the library's lights cast none; the torch does).
+const MAP_LOOK := preload("res://rendering/map_look.gd")
 const FLOORS := {"Counter": 0, "LibrarianChair": 0, "Map": 0, "Shelves_F1": 0, "Fill_F1": 0, "Tables": 1, "Shelves_F2": 1,
 	"Fill_F2": 1, "Shelves_F3N": 2, "Shelves_F3S": 2, "Fill_F3": 2}
 const INTERIOR := ["Shell_F1", "Shell_F2", "Shell_F3", "Stairs", "Barricade"]
@@ -47,6 +48,8 @@ func _ready() -> void:
 			mesh.visibility_range_end = NEAR
 		if name.begins_with("Books") or name in NO_SHADOW:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if name == "MapPrint" and MAP_LOOK.is_on():
+			_matte_print(mesh)
 	# The new back leaf hangs under BackDoor/Hinge (room_door.gd swings it), outside this node.
 	var leaf := get_node_or_null("../BackDoor/Hinge/LeafReal")
 	if leaf != null:
@@ -54,6 +57,18 @@ func _ready() -> void:
 			if String(mesh.name) in NO_SHADOW:
 				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_process(not _groups[0].is_empty())
+
+
+## T-283, 17/09: the torch hid the central paths. Only the glass should catch a highlight.
+func _matte_print(mesh: MeshInstance3D) -> void:
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+		if source != null and source.resource_name == "W8MapPrint":
+			var paper := source.duplicate() as StandardMaterial3D
+			paper.roughness = 0.95
+			paper.metallic_specular = 0.08
+			paper.albedo_color = Color(0.78, 0.78, 0.78)
+			mesh.set_surface_override_material(i, paper)
 
 
 ## Which floors' furnishings draw for a camera at `at` (world).
