@@ -1,5 +1,5 @@
 # T-282 — R8: phòng bệnh đoạn kết và năm phòng trường quay CCTV theo ảnh GPT
-- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-213) | Trạng thái: **giao 12/12/2026** | Nhánh: `lane-b/T-282-map-look-r8-hospital-cctv`.
+- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-213) | Trạng thái: **xong 12/12/2026, merge `52b07da3`; full test 1150 đạt / 0 hỏng, check 0 lỗi** | Nhánh: `lane-b/T-282-map-look-r8-hospital-cctv`.
 - Quyết định nền: D-200 (208 ảnh GPT là đích), D-203 (đồ hoạ mới sau `--look=1`), D-167 (ánh sáng phòng bệnh chương 4, chủ dự án đã duyệt), D-207 (đèn pin trong nhà dùng chùm điện thoại), D-208/D-213 (R8 giao lane B).
 - **Đọc trước:**
   - [`MAP_REALISM_PLAN.md`](../design/MAP_REALISM_PLAN.md) (đợt R8);
@@ -122,3 +122,9 @@ Sáu nhóm trong card đạt **64/64**, đã tính bốn bài T-282 trong `level
 ### Còn lại
 
 Không bị chặn, không có yêu cầu thay đổi ngoài phạm vi. Chờ chủ dự án duyệt bảng R8, màn hình CCTV và ảnh cận thẻ tên, nhất là độ sáng hành lang và màu rèm. Các ảnh và log lưu trong thư mục `build/` của lane B.
+
+## Review (integrator, 12/12/2026)
+- **Đạt.** Phòng bệnh sát ảnh GPT: rèm xanh có bóng hai y tá, tường xanh ngọc, sàn gạch, ánh sáng dịu; vẫn giữ ánh sáng riêng của D-167. CCTV (phòng 102, hành lang) đúng độ tối, mảng vữa bong và chân tường xanh như ảnh GPT. Còn lệch nhỏ đã ghi ở Handoff (sàn ít phản chiếu, cửa sổ phòng bệnh trắng hơn): chấp nhận.
+- Phạm vi sạch: `hospital_room.gd` và `cctv_look.gd` chỉ chạy khi `MapLook.is_on()`; vật liệu chỉ thêm uniform `look_*`. Tắt công tắc: 17/17 ảnh trùng hiện trạng (lane B đo).
+- Full test trên nhánh gộp (`levels/test_t267` chạy riêng): 1150 đạt / 0 hỏng; check 0 lỗi (`build/integrator/T282_full.log`).
+- Chờ chủ dự án xem hình khi tiện: độ sáng hành lang CCTV, màu rèm (`lane-b2/build/graphics/anh_r8/R8.jpg`).
