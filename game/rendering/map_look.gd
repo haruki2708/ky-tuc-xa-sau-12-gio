@@ -5,7 +5,7 @@ extends Node
 ## adds it). It changes light and surface response only: night ambient, contact shadow, glow, warm lamps, a
 ## soft torch, and, through two shader globals, age on painted plaster and damp gloss on tiled floors
 ## (rendering/room407_shell.gdshader). Geometry, collision and every story state stay as they are.
-## Off until the owner approves it in game: `-- --look=1` turns it on, `--look-ssr=1` adds screen reflections.
+## R9: on by default. Use `-- --look=0` for the original lighting or `--look-ssr=1` for screen reflections.
 
 const ARG := "--look="
 const SSR_ARG := "--look-ssr="
@@ -137,7 +137,7 @@ const CAMERA_JUMP := 3.0
 ## The torch's properties that TORCH replaces outdoors; indoors they are the torch's own (kept in its meta).
 const TORCH_BEAM: Array[String] = ["light_energy", "spot_angle", "spot_angle_attenuation", "spot_attenuation", "spot_range"]
 
-static var enabled := false
+static var enabled := true
 static var ssr := false
 static var _args_read := false
 ## Room 407 inside, in world space, while a scene with it is up (empty size: none).
