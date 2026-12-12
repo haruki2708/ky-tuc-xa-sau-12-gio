@@ -60,6 +60,18 @@ Như đợt 1 (Painted Plaster Wall, Peeling Painted Wall, Green Metal Rust, Woo
 - Phòng 203: đồ phòng 407 (Tripo, D-084) `room407_batch2/bunk_frame.glb`, `pillow.glb`, `blanket_messy.glb`, `blanket_folded.glb`, `desk.glb`, `books.glb`, `notebook.glb`; `room407_batch1/stool.glb`, `bucket.glb`, `slippers.glb`; nệm Blender `room407_furnished/bunk_mattress.glb`. Giấy phép và hồ sơ như credits gốc (`art_source/graphics_upgrade/tripo/room407_batch1/CREDITS.md`, `room407_batch2/`). Không tạo mẫu Tripo mới.
 - Phòng quản lý: bàn `wave1/duty_desk.glb`; sảnh: bảng tin `wave1/notice_board.glb` (đợt 1).
 
+### `wave2/` — T-281, đồ nhà B khi bật `--look=1`
+
+Lane B của dự án dựng mới sáu mô hình bằng Blender 5.2.2. Codex (GPT 6.3 Astra) viết [script dựng](../../../../../art_source/graphics_upgrade/map_look/t281/build_props.py) và vật liệu, dùng lại bộ dựng của T-250 và T-253. Giấy phép của phần tự dựng theo dự án. Không dùng Tripo, không dùng ảnh AI làm texture.
+
+| File | Nguồn vật liệu |
+|---|---|
+| `room203_locker_look.glb`, `manager_cabinet_look.glb`, `materials/W2LockerLook.tres` | Sơn xám `paint_grey_*` của T-250 và `room407_shell/noise.png` của T-222, tự vẽ bằng code. Shader vỏ phòng 407. |
+| `lobby_clock_look.glb`, `lobby_board_look.glb` | Mặt số, bần, giấy ghim và kim đồng hồ W1 của T-250. Khung nhôm của T-222. |
+| `lobby_key_box_look.glb`, `manager_side_table_look.glb`, khung lưng bảng tin | Gỗ W1 dùng [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) của Dimitrios Savva và Rico Cilliers, Poly Haven, CC0. Kính W2 của T-253. |
+
+Các vật liệu W1 còn lại dùng lại trực tiếp từ đợt 1. [Nguồn texture W1](../../../textures/graphics_pilot/realistic_map/wave1/CREDITS.md) và [nguồn texture phòng 407](../../../../../art_source/graphics_upgrade/room407_shell/CREDITS.md) giữ nguyên. Không thêm ảnh texture.
+
 ## `wave3/` — T-259: vườn hoa trước nhà B (A12), dải nối nhà B → vườn (A16), bản nhẹ của vườn nhìn từ tầng 4 ở chương 1–2 (A05)
 
 Nguồn từng file, texture và ảnh tham chiếu: [`wave3/CREDITS.md`](wave3/CREDITS.md). Dựng bằng script Blender, texture vẽ bằng code; không Tripo, không ảnh AI (D-166, D-175).
