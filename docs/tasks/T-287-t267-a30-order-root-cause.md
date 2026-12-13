@@ -1,5 +1,5 @@
 # T-287 — Tìm vì sao `test_t267_a30` hỏng khi chạy sau `test_t261`…`test_t266`
-- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216, D-219) | Trạng thái: **lane C xong 14/12/2026; integrator sửa code game trên nhánh `integrator/T-287-merge` (D-220); chờ merge sau danh sách lỗi chơi thử (D-219)** | Nhánh: `lane-c/T-287-t267-a30-order`.
+- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216, D-219) | Trạng thái: **xong 14/12/2026, merge vào main cùng T-288 (D-221); full test 1166 đạt / 0 hỏng, check 0 lỗi** | Nhánh: `lane-c/T-287-t267-a30-order`.
 - Đọc trước: [`BAN_GIAO_LANE_C_E_2026-12-13.md`](../handoff/BAN_GIAO_LANE_C_E_2026-12-13.md), `AGENTS.md`, [T-284](T-284-full-test-parts-tool.md) (công cụ `tools/test_parts.ps1`), [T-267](T-267-realistic-graphics-wave10-cctv-room407.md) (mục a30, quanh dòng 537), [T-286](T-286-audio-after-map-look-fixes.md) (lần đổi dấu vân gần nhất, quanh dòng 144), `game/tests/levels/test_t267_a30.gd`, `game/tests/run_tests.gd`, `tools/test.ps1`.
 - **Không merge vào main trước khi chủ dự án gửi danh sách lỗi chơi thử bản `31467bd4` (D-219).** Lane chỉ push nhánh; integrator review, merge sau.
 

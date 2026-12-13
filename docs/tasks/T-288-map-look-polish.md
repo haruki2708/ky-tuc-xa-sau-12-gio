@@ -1,5 +1,5 @@
 # T-288 — Đánh bóng đồ hoạ: các chỗ còn lệch so với ảnh GPT sau R9
-- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-211, D-219) | Trạng thái: **giao 14/12/2026** | Nhánh: `lane-b/T-288-map-look-polish`.
+- Lane: **B** (Codex, GPT 6.3 Astra, effort xhigh; D-211, D-219) | Trạng thái: **xong 14/12/2026, merge vào main cùng T-287 (D-221); full test 1166 đạt / 0 hỏng, check 0 lỗi** | Nhánh: `lane-b/T-288-map-look-polish`.
 - Quyết định nền:
   - D-200: 208 ảnh GPT là đích;
   - D-203, D-214: đồ hoạ mới nằm sau công tắc `MapLook`, nay **bật mặc định**, `--look=0` để tắt;
