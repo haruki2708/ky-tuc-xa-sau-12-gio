@@ -269,3 +269,22 @@ Tổng 16 bộ lọc, 225 bài đạt, 0 lỗi. Log tại `build/t288/`, trong �
 ### Yêu cầu thay đổi
 
 Không có yêu cầu ngoài phạm vi, không bị chặn. Chưa chơi thử thủ công, không chạy bot, đo FPS, export hay đóng gói. Full test và check do integrator chạy khi tích hợp. Chỉ push nhánh lane B. Theo D-219, chờ danh sách lỗi chơi thử bản `31467bd4` và xử lý xong các lỗi đó trước khi integrator merge.
+
+## Review (integrator, 14/12/2026)
+
+- **Đạt, chờ chủ dự án xem hình.** Đủ bốn nhóm, đúng phạm vi:
+  - không sửa file `.tscn`, không thêm đèn, va chạm hay navmesh;
+  - mọi thay đổi chạy sau `MapLook.is_on()` (`outdoor_look.apply`, `building_b_look` gọi từ `MapLook`, `library_real` và `room407_look` kiểm công tắc);
+  - vật liệu chỉ sửa trên bản sao tại chỗ.
+- **Thêm vào:** 4.138 tam giác; hai texture 1024² (khoảng 1,4 MB bộ nhớ hình sau nén). Không đo FPS (D-215).
+- `LOOK.shell(_furnished)`: lane B chuyển màu tường phòng 407 từ sửa vật liệu dùng chung sang bản sao gán riêng cho từng phòng. Đây là cùng kiểu lỗi rò T-287 tìm ra, nên đổi như vậy là đúng. `test_t274` được sửa để kiểm từng mặt tường và kiểm vật liệu gốc vẫn nguyên: hợp lý.
+- **Integrator xem bảng R9 | T-288 | GPT ở 9 góc chính:**
+  - ban công 407, góc 14: dãy nhà sau đọc được;
+  - ban công 407, góc 15: tường vàng hơn, có vệt rêu, vẫn xám hơn ảnh GPT;
+  - chỗ sập: mép vỡ nhẹ;
+  - đường: vết nứt, mảng vá, vạch mòn rõ;
+  - ki-ốt đỏ: gỉ và vân kim loại;
+  - cửa sau thư viện: thấy rõ cửa xanh, khung cam;
+  - giấy chương 4: ít, nhẹ.
+- **Gộp thử** với nhánh sửa T-287 `integrator/T-287-merge` (`room407.gd` hai bên sửa chỗ khác nhau): sạch.
+- **Merge** sau danh sách lỗi chơi thử (D-219), cùng full test + check bằng `tools/test_parts.ps1`.
