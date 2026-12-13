@@ -134,3 +134,9 @@ Làm lần lượt bốn nhóm, theo thứ tự dưới đây. **Xong nhóm nào
   Commit, push nhánh, báo lại ngắn gọn bằng tiếng Việt.
 
 ## Handoff
+
+### Lane B · 14/12/2026 · đợt 1
+
+Nhánh `lane-b/T-288-map-look-polish` từ `a057c19e`. Commit mới trên main `d970be90` chỉ cập nhật bàn giao và trạng thái. Không rebase.
+
+**1 · Ban công.** Trong `room407_look.gd` chỉnh riêng mặt nhà và gờ bê tông của phông xa, giữ hai vật liệu cửa sổ như cũ, kể cả các ô đã có sẵn trong phông T-222. Tường ban công vàng, vệt ẩm xanh, bù sáng riêng vách chia quay lưng về đèn. Không thêm đèn, tam giác hay texture (0 B). `room407.gd` truyền vỏ phòng vào hàm tạo bản sao cục bộ. T-274 nay kiểm từng bề mặt tường và kiểm bản gốc trong bộ nhớ vẫn nguyên. T-288 dựng lần lượt phòng bật rồi tắt, kiểm vách, phông và kính. `map_look/compare.py` nhận `--before=anh_r9`, mặc định vẫn là `anh_hien_trang`. Lúc push nhóm 1, đang chờ lượt Godot của lane C để thử và chụp.

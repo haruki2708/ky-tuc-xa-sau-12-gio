@@ -63,12 +63,8 @@ func test_switch_on_gives_the_room_its_look_without_new_shadowed_lights() -> voi
 	var plain: Node3D = await _room(false)
 	var shadowed := _shadowed_lights(plain)
 	plain.free()
-	# The shell materials are cached and shared: keep their values to put back.
-	var kept := {}
-	for look_name: String in LOOK.SHELL:
-		kept[look_name] = {}
-		for parameter: String in LOOK.SHELL[look_name]:
-			kept[look_name][parameter] = Room407Furnish.shell_material(look_name).get_shader_parameter(parameter)
+	var original := Room407Furnish.shell_material("ShellWall")
+	var stain: float = original.get_shader_parameter("stain_strength")
 	var room: Node3D = await _room(true)
 	assert_eq(_shadowed_lights(room), shadowed, "the same shadowed lights as with the switch off")
 	var tube := room.get_node("Room407MainLight") as OmniLight3D
@@ -96,7 +92,15 @@ func test_switch_on_gives_the_room_its_look_without_new_shadowed_lights() -> voi
 				if material != null and material.shader == LOOK.NET_SHADER:
 					nets += 1
 	assert_true(nets >= 4, "the weave of each net has the tulle shader (%d surfaces)" % nets)
-	assert_eq(Room407Furnish.shell_material("ShellWall").get_shader_parameter("stain_strength"), LOOK.SHELL.ShellWall.stain_strength, "worn shell")
+	var walls := 0
+	for mesh: MeshInstance3D in room.get_node("Furnished/architecture").find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			if mesh.mesh.surface_get_material(i).resource_name == "ShellWall":
+				walls += 1
+				var wall := mesh.get_active_material(i) as ShaderMaterial
+				assert_eq(wall.get_shader_parameter("stain_strength"), LOOK.SHELL.ShellWall.stain_strength, "worn shell")
+	assert_true(walls > 0, "checked the visible walls")
+	assert_eq(original.get_shader_parameter("stain_strength"), stain, "shared shell unchanged")
 	# The level of the tube drives the bounce, the bathroom bulb and the balcony spill.
 	assert_true(is_equal_approx(LOOK.tube_level(tube), 0.0), "tube off")
 	tube.visible = true
@@ -112,9 +116,6 @@ func test_switch_on_gives_the_room_its_look_without_new_shadowed_lights() -> voi
 	await wait_frames(2)
 	assert_true(is_equal_approx((room.get_node("Extension/BathLight") as Light3D).light_energy, room.NIGHT_LIGHTS["Extension/BathLight"]), "and off with it")
 	assert_true(is_equal_approx((room.get_node("MapLookBalconySpillWest") as Light3D).light_energy, 0.0), "spill off with the tube")
-	for look_name: String in kept:
-		for parameter: String in kept[look_name]:
-			Room407Furnish.shell_material(look_name).set_shader_parameter(parameter, kept[look_name][parameter])
 
 
 func test_chapter4_mess_is_drawn_only_and_clear_of_the_play_spots() -> void:

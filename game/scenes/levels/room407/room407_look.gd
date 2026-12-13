@@ -39,7 +39,8 @@ const BALCONY_NIGHT_AT := Vector3(2.6, 2.5, -8.0)
 const BALCONY_SPILL_AT: Array[Vector3] = [Vector3(4.6, 2.5, -7.8), Vector3(0.7, 2.5, -7.8)]
 ## The buildings behind the balcony (outside.glb) were lit by the old, brighter ambient light only: with the
 ## look they glow faintly by themselves (their own texture as emission).
-const OUTSIDE_GLOW := {"OutsideFacade": 0.08, "OutsideConcrete": 0.08, "OutsideGround": 0.04, "OutsideLeaves": 0.04,
+# T-288: pick out the parapets and the projecting edges, never the glass.
+const OUTSIDE_GLOW := {"OutsideFacade": 0.22, "OutsideConcrete": 0.12, "OutsideGround": 0.04, "OutsideLeaves": 0.04,
 	"OutsideGrass": 0.04, "OutsideBark": 0.04}
 const OUTSIDE_GLOW_COLOR := Color(0.4, 0.52, 0.9)
 
@@ -58,8 +59,9 @@ const PAINTED_STEEL_METALLIC := 0.25
 const SHELL := {
 	"ShellWall": {"peel_strength": 1.5, "stain_strength": 2.0, "grime_strength": 2.0, "mould_strength": 1.6},
 	"ShellCeiling": {"peel_strength": 1.3, "stain_strength": 1.8, "grime_strength": 1.4},
-	"ShellExterior": {"peel_strength": 1.4, "grime_strength": 1.4, "mould_strength": 1.2, "look_weather": 1.0,
-		"base_tint": Color(1.2, 1.1, 0.72)},
+	"ShellExterior": {"peel_strength": 1.6, "grime_strength": 1.85, "mould_strength": 2.05, "look_weather": 0.8,
+		"base_tint": Color(1.16, 1.13, 0.61), "grime_color": Color(0.28, 0.37, 0.14),
+		"mould_color": Color(0.12, 0.17, 0.055), "stain_color": Color(0.50, 0.56, 0.18)},
 }
 
 
@@ -134,12 +136,10 @@ static func outside_glow(furnished: Node3D) -> void:
 			var source := mesh.mesh.surface_get_material(surface)
 			if source == null or not OUTSIDE_GLOW.has(source.resource_name):
 				continue
-			var material := mesh.get_surface_override_material(surface) as StandardMaterial3D
-			if material == null:
-				material = source.duplicate() as StandardMaterial3D
-				mesh.set_surface_override_material(surface, material)
+			var material := mesh.get_active_material(surface).duplicate() as StandardMaterial3D
 			if material == null:
 				continue
+			mesh.set_surface_override_material(surface, material)
 			# The night fog of the look is near black and would swallow them.
 			material.disable_fog = true
 			material.emission_enabled = true
@@ -147,6 +147,8 @@ static func outside_glow(furnished: Node3D) -> void:
 			material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			material.emission_texture = material.albedo_texture
 			material.emission_energy_multiplier = OUTSIDE_GLOW[source.resource_name]
+			if source.resource_name in ["OutsideFacade", "OutsideConcrete"]:
+				material.emission = Color(0.65, 0.70, 0.82)
 
 
 ## The four nets get the tulle shader on their weave surfaces (the hems keep their cotton).
@@ -170,12 +172,28 @@ static func nets(room: Node3D) -> void:
 				mesh.set_surface_override_material(surface, materials[texture])
 
 
-## The shell materials of room407_furnish.gd with SHELL's values (the materials are shared and cached there).
-static func shell() -> void:
-	for look_name: String in SHELL:
-		var material := Room407Furnish.shell_material(look_name)
-		for parameter: String in SHELL[look_name]:
-			material.set_shader_parameter(parameter, SHELL[look_name][parameter])
+## Keep the furnished-room cache pristine even when two rooms use opposite settings.
+static func shell(furnished: Node3D) -> void:
+	var copies := {}
+	for part: String in ["architecture", "ceiling", "balcony"]:
+		for mesh: MeshInstance3D in furnished.get_node(part).find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(i)
+				if not source or not SHELL.has(source.resource_name):
+					continue
+				var key := source.resource_name
+				# The divider faces away from both spill lights in view 15.
+				var divider := key == "ShellExterior" and mesh.name.begins_with("Divider")
+				var variant := "Divider" if divider else key
+				if not copies.has(variant):
+					var copy := mesh.get_active_material(i).duplicate() as ShaderMaterial
+					for parameter: String in SHELL[key]:
+						copy.set_shader_parameter(parameter, SHELL[key][parameter])
+					if divider:
+						copy.set_shader_parameter("base_tint", Color(1.52, 1.46, 0.72))
+						copy.set_shader_parameter("look_lift", 0.32)
+					copies[variant] = copy
+				mesh.set_surface_override_material(i, copies[variant])
 
 
 ## Every surface under room drawn with a PAINTED_STEEL material gets a mostly diffuse copy of it.
