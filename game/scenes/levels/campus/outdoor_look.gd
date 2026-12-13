@@ -15,6 +15,8 @@ static func apply(root: Node3D) -> void:
 	if not (load("res://rendering/map_look.gd") as GDScript).call("is_on"):
 		return
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name == &"Props_2_0":
+			_kiosk(mesh)
 		if mesh.name not in [&"Paving", &"Pavers", &"Yard", &"Paved", &"Paint", &"Road"]:
 			continue
 		for i in mesh.mesh.get_surface_count():
@@ -50,6 +52,20 @@ static func apply(root: Node3D) -> void:
 					var asphalt := source.duplicate() as ShaderMaterial
 					asphalt.next_pass = wear
 					mesh.set_surface_override_material(i, asphalt)
+
+
+static func _kiosk(mesh: MeshInstance3D) -> void:
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i)
+		if source.resource_name != "W7Palette":
+			continue
+		var steel := ShaderMaterial.new()
+		steel.shader = load("res://rendering/kiosk_look.gdshader")
+		steel.set_shader_parameter("noise", load(NOISE))
+		steel.set_shader_parameter("relief", load("res://assets/models/graphics_pilot/room407_corner/fixtures_green_metal_rust_normal.jpg"))
+		var paint := source.duplicate() as Material
+		paint.next_pass = steel
+		mesh.set_surface_override_material(i, paint)
 
 
 static func bark(source: StandardMaterial3D) -> ShaderMaterial:

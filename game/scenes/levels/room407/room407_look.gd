@@ -80,6 +80,16 @@ const CH4_MESS := [
 	["room407_batch2/books.glb", Vector3(1.25, 0.0, -5.0), Vector3(0, 50, 0)],
 ]
 const CH4_MESS_NAME := "MapLookCh4Mess"
+## T-288: scattered notebook pages in the narrow gaps between the mat,
+## fallen bedding and desk. Room-local x, z, yaw in degrees.
+const PAGES := [
+	Vector3(2.64, -3.75, -21), Vector3(2.84, -3.89, 11), Vector3(3.12, -3.67, 26),
+	Vector3(3.34, -4.02, -52), Vector3(3.47, -3.85, -9), Vector3(3.67, -3.71, 34),
+	Vector3(3.97, -3.97, 74), Vector3(4.14, -3.45, -25), Vector3(4.29, -3.29, 17),
+	Vector3(4.13, -2.92, 5), Vector3(4.25, -2.27, -26), Vector3(4.12, -2.08, 8),
+	Vector3(4.32, -1.84, 59), Vector3(4.67, -2.32, 30), Vector3(2.63, -4.20, 72),
+	Vector3(3.30, -4.72, 12),
+]
 
 
 static func is_on() -> bool:
@@ -233,4 +243,31 @@ static func ch4_mess(room: Node3D) -> Node3D:
 		model.position = row[1]
 		model.rotation_degrees = row[2]
 		holder.add_child(model)
+	if is_on():
+		_scatter_pages(room)
 	return holder
+
+
+## One static surface for all the paper. Offset overlapping leaves slightly.
+static func _scatter_pages(room: Node3D) -> void:
+	var batch := SurfaceTool.new()
+	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in PAGES.size():
+		var page: Vector3 = PAGES[i]
+		var origin := Vector3(page.x, 0.002 + 0.0009 * (i % 3), page.y)
+		var turn := Basis(Vector3.UP, deg_to_rad(page.z))
+		var width := 0.16 + 0.015 * (i % 4)
+		var paper := Color(0.73, 0.66, 0.54).lerp(Color(0.93, 0.91, 0.81), (i * 3 % 7) / 6.0)
+		for uv: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+			batch.set_normal(Vector3.UP)
+			batch.set_uv(uv)
+			batch.set_color(paper)
+			batch.add_vertex(origin + turn * Vector3(uv.x - 0.5, 0, (uv.y - 0.5) * 1.41) * width)
+	var finish := ShaderMaterial.new()
+	finish.shader = load("res://rendering/notebook_pages_look.gdshader")
+	var pages := MeshInstance3D.new()
+	pages.name = "MapLookPages"
+	pages.mesh = batch.commit()
+	pages.material_override = finish
+	pages.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	room.add_child(pages)

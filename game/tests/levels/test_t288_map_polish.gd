@@ -137,3 +137,89 @@ func test_outdoor_layers_use_local_copies_and_leave_the_grass_alone() -> void:
 						assert_true(mesh.name == &"Paint" or material.next_pass != null, "local pass on %s" % mesh.name)
 			assert_eq(changed, GROUND[path].size() if enabled else 0, path)
 			ground.free()
+
+
+func test_paper_is_flat_and_clear_of_the_chapter_four_action() -> void:
+	tree.root.add_child(fixture)
+	var anchors := (load("res://scenes/levels/ch4/ch4_anchors.tscn") as PackedScene).instantiate() as Node3D
+	for enabled: bool in [true, false]:
+		MAP_LOOK.enabled = enabled
+		var scene := Node3D.new()
+		var floor4 := Node3D.new()
+		floor4.name = "Floor4"
+		scene.add_child(floor4)
+		var room := Node3D.new()
+		room.name = "Room407"
+		floor4.add_child(room)
+		var director := Node.new()
+		director.name = "Chapter4Director"
+		scene.add_child(director)
+		scene.add_child(MAP_LOOK.new())
+		fixture.add_child(scene)
+		var pages := room.get_node_or_null("MapLookPages") as MeshInstance3D
+		assert_eq(pages != null, enabled, "only draw paper with the look enabled")
+		if pages:
+			assert_eq(pages.get_child_count(), 0, "bare paper mesh, no collider, light or navigation")
+			var faces := pages.mesh.get_faces()
+			assert_eq(faces.size(), 32 * 3, "six vertices per sheet, 32 triangles")
+			var markers := anchors.get_node("Room407") as Node3D
+			var start := (anchors.get_node("Start_407") as Marker3D).position - markers.position
+			for j in range(0, faces.size(), 6):
+				var bounds := AABB(faces[j], Vector3.ZERO)
+				for k in range(1, 6):
+					bounds = bounds.expand(faces[j + k])
+				assert_true(bounds.position.y > 0.0 and bounds.end.y < 0.005 and bounds.size.y < 0.0001, "flat")
+				# T-274 bedding, mat and swing rectangles. The cabinet, start,
+				# vent, hatch and both sets of hand targets sit outside this strip.
+				assert_true(bounds.position.x > 2.45 and bounds.end.x < 5.0 and bounds.end.z < -1.55
+					and bounds.position.z > -4.95, "outside the three landing zones and swing")
+				assert_true(bounds.position.x > 3.92 or bounds.end.z < -3.42, "off the mat")
+				assert_true(bounds.get_center().distance_to(start) > 1.2, "clear of the story entrance")
+				for id: String in ["Slat1", "Slat2", "Slat4", "FakeLocker", "FakeVent", "FakeCeiling"]:
+					var target := (markers.get_node(id) as Marker3D).position
+					if id.begins_with("Slat"):
+						target.z += 0.45
+					assert_true(Vector2(bounds.get_center().x, bounds.get_center().z).distance_to(
+						Vector2(target.x, target.z)) > 0.9, "clear of " + id)
+		scene.free()
+	anchors.free()
+
+
+func test_fittings_change_only_the_named_surfaces() -> void:
+	const CAMPUS := "res://scenes/levels/campus/"
+	tree.root.add_child(fixture)
+	for enabled: bool in [true, false]:
+		MAP_LOOK.enabled = enabled
+		var scene := Node3D.new()
+		var campus := Node3D.new()
+		campus.name = "Campus"
+		scene.add_child(campus)
+		var canteen := (load(CAMPUS + "canteen.tscn") as PackedScene).instantiate() as Node3D
+		var library := (load("res://scenes/levels/library/library.tscn") as PackedScene).instantiate() as Node3D
+		var props := (load(MODELS + "wave7/rest_props.glb") as PackedScene).instantiate() as Node3D
+		campus.add_child(canteen)
+		campus.add_child(library)
+		campus.add_child(props)
+		scene.add_child(MAP_LOOK.new())
+		fixture.add_child(scene)
+		preload("res://scenes/levels/campus/outdoor_look.gd").apply(props)
+		_check_finish(props, "Props_2_0", ["W7Palette"], enabled)
+		_check_finish(canteen.get_node("Real/Counter"), "Counter", ["W6Stainless"], enabled)
+		_check_finish(library.get_node("BackDoor/Hinge/LeafReal"), "BackLeaf", ["W5DoorPaint", "W1Wood"], enabled)
+		_check_finish(library.get_node("Real/BackFrame"), "BackFrame", ["W1Wood"], enabled)
+		scene.free()
+
+
+func _check_finish(root: Node, id: String, materials: Array, enabled: bool) -> void:
+	var mesh := root.find_child(id, true, false) as MeshInstance3D
+	assert_not_null(mesh, id)
+	if mesh == null:
+		return
+	var count := 0
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i)
+		var target := source.resource_name in materials
+		assert_eq(mesh.get_active_material(i) != source, enabled and target, id + "/" + source.resource_name)
+		if target:
+			count += 1
+	assert_eq(count, materials.size(), id + " matching surfaces")

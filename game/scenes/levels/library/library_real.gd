@@ -50,13 +50,30 @@ func _ready() -> void:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if name == "MapPrint" and MAP_LOOK.is_on():
 			_matte_print(mesh)
+		if name == "BackFrame" and MAP_LOOK.is_on():
+			_back_finish(mesh)
 	# The new back leaf hangs under BackDoor/Hinge (room_door.gd swings it), outside this node.
 	var leaf := get_node_or_null("../BackDoor/Hinge/LeafReal")
 	if leaf != null:
 		for mesh: MeshInstance3D in leaf.find_children("*", "MeshInstance3D", true, false):
+			if mesh.name == &"BackLeaf" and MAP_LOOK.is_on():
+				_back_finish(mesh)
 			if String(mesh.name) in NO_SHADOW:
 				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_process(not _groups[0].is_empty())
+
+
+## T-288: only the painted leaf and both wood trims. W5DoorPaint and W1Wood
+## are shared with other buildings. Keep the glass, lock and guides intact.
+static func _back_finish(mesh: MeshInstance3D) -> void:
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i) as ORMMaterial3D
+		if source == null or source.resource_name not in ["W5DoorPaint", "W1Wood"]:
+			continue
+		var paint := source.resource_name == "W5DoorPaint"
+		var local := source.duplicate() as ORMMaterial3D
+		local.albedo_color = Color(1.31, 1.66, 1.45) if paint else Color(1.92, 1.42, 0.91)
+		mesh.set_surface_override_material(i, local)
 
 
 ## T-283, 17/09: the torch hid the central paths. Only the glass should catch a highlight.

@@ -30,6 +30,9 @@ const HUM_TUBES: Array[String] = ["Tube_175_30", "Tube_191_36", "Tube_207_30"]
 
 
 static func apply(canteen: Node3D) -> void:
+	var counter := canteen.get_node_or_null("Real/Counter")
+	if counter:
+		_counter_finish(counter)
 	for lamp_name: StringName in OLD_LAMPS:
 		var old := canteen.get_node_or_null(NodePath(lamp_name)) as Light3D
 		if old != null:
@@ -51,3 +54,20 @@ static func apply(canteen: Node3D) -> void:
 			holder.add_child(lamp)
 	for tube: String in HUM_TUBES:
 		CampusAudioSetup.add_hum(holder.get_node_or_null(tube) as Light3D)
+
+
+## W6Stainless also occurs on the tanks, tables, trays and in the ward.
+## Keep this treatment on the serving counter and its pans only.
+static func _counter_finish(counter: Node) -> void:
+	var original := load("res://assets/models/graphics_pilot/realistic_map/wave6/materials/W6Stainless.tres") as ORMMaterial3D
+	var finish := ShaderMaterial.new()
+	finish.shader = load("res://rendering/counter_look.gdshader")
+	finish.set_shader_parameter("steel", original.albedo_texture)
+	finish.set_shader_parameter("orm", original.orm_texture)
+	finish.set_shader_parameter("noise", load("res://assets/textures/graphics_pilot/room407_shell/noise.png"))
+	finish.set_shader_parameter("look_tint", Color(1.48, 1.44, 1.38))
+	finish.set_shader_parameter("look_roughness", 0.29)
+	for mesh: MeshInstance3D in counter.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			if mesh.mesh.surface_get_material(i) == original:
+				mesh.set_surface_override_material(i, finish)
