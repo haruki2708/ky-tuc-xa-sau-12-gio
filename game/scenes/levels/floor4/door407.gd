@@ -15,6 +15,8 @@ func _ready() -> void:
 func _on_interact(_player: Node) -> void:
 	# A hand (T-220) swings the leaf over its hold; a plain press still snaps it.
 	set_open(not is_open, hand_seconds)
+	# T-286 round 2 (D-217): the same quiet wooden door as the other rooms' when the player turns it.
+	SfxOneShot.door_swing(self, global_position + Vector3.UP, is_open, hand_seconds)
 
 
 func set_open(value: bool, seconds: float = 0.0) -> void:

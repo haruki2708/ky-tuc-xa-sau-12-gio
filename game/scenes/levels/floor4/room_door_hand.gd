@@ -66,7 +66,11 @@ func _on_interact(player: Node) -> void:
 	var opening := not door.is_open
 	if not opening and player is Node3D and _in_doorway((player as Node3D).global_position):
 		return
-	door.set_open(opening, hand_seconds if hand_seconds > 0.0 else PRESS_SECONDS)
+	var seconds: float = hand_seconds if hand_seconds > 0.0 else PRESS_SECONDS
+	door.set_open(opening, seconds)
+	# T-286 round 2 (D-217): a quiet wooden door when the player turns it; story doors keep their own sounds.
+	var at: Vector3 = grips[0].global_position if not grips.is_empty() else door.global_position + Vector3.UP
+	SfxOneShot.door_swing(door, at, opening, seconds)
 	_update_prompt()
 
 

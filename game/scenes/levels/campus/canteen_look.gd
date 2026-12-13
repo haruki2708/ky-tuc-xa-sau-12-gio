@@ -24,6 +24,9 @@ const LAMP := {"light_color": Color(0.93, 0.96, 0.9), "light_energy": 1.0, "omni
 	"distance_fade_enabled": true, "distance_fade_begin": 45.0, "distance_fade_length": 10.0}
 const BACK_RANGE := 5.0
 const HOLDER := "MapLookCanteenLights"
+## T-286 round 2 (D-217): three of the tubes hum, quietly and only near them (CampusAudioSetup.add_hum), spread
+## across the hall: west, middle, east.
+const HUM_TUBES: Array[String] = ["Tube_175_30", "Tube_191_36", "Tube_207_30"]
 
 
 static func apply(canteen: Node3D) -> void:
@@ -46,3 +49,5 @@ static func apply(canteen: Node3D) -> void:
 				lamp.omni_range = BACK_RANGE
 			lamp.position = Vector3(x, LAMP_Y, z)
 			holder.add_child(lamp)
+	for tube: String in HUM_TUBES:
+		CampusAudioSetup.add_hum(holder.get_node_or_null(tube) as Light3D)

@@ -384,7 +384,8 @@ func _hinged(parent: Node3D, name: String, layout: Dictionary, depths: Dictionar
 			Vector3(dir * (size.x - LEVER_FROM_EDGE), LEVER_HEIGHT, side * size.z / 2.0))
 	parent.add_child(door)
 	if hands:
-		HingedDoor.fit(door)
+		# T-286 round 2 (D-217): room 407's quiet door sounds (T-244), wood for the bathroom, aluminium for the balcony.
+		HingedDoorAudio.attach(HingedDoor.fit(door), bathroom)
 	else:
 		door.call("set_open", true)
 	return door
