@@ -10,6 +10,11 @@ const PARTS := {"FakeCeiling": "Wave9Fixtures/Hatch/HatchLeaf", "FakeVent": "Wav
 ## the grille's free corner swings down 26 degrees and its foot comes 3 cm off the wall.
 const OPEN := {"FakeCeiling": Vector3(0.0, 0.0, -28.0), "FakeVent": Vector3(26.0, 0.0, -4.0)}
 const SECONDS := 0.35
+## T-286 round 2 (D-217): what each part sounds like as it drops (quiet: -40 LUFS): the wooden hatch, the metal
+## grille. Played from the part.
+const SOUNDS := {"FakeCeiling": preload("res://audio/hinged_doors/wood_open.ogg"),
+	"FakeVent": preload("res://audio/ch1/locker_unlock.ogg")}
+const SOUND_DB := {"FakeCeiling": -4.0, "FakeVent": -2.0}
 var opened: Dictionary[String, bool] = {}
 var _parts: Dictionary[String, Node3D] = {}
 var _rest: Dictionary[String, Transform3D] = {}
@@ -69,6 +74,7 @@ func open(marker_name: String) -> void:
 	var tween := create_tween()
 	tween.tween_property(part, "rotation_degrees", target, SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tweens.append(tween)
+	SfxOneShot.play_at(self, SOUNDS[marker_name], part.global_position, float(SOUND_DB[marker_name]), 1.5, 10.0)
 
 
 func _exit_tree() -> void:

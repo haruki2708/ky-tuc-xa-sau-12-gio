@@ -1,6 +1,7 @@
 extends TestCase
-## T-244 (D-161): the chapter wires lane E's door sounds itself: chapter 1's bathroom and balcony doors
-## have them, chapter 2 (same scene script, also with the body) has none until the owner hears them.
+## T-244 (D-161): the chapter wires lane E's door sounds itself: chapter 1's bathroom and balcony doors have them.
+## Chapter 2 (same scene script, also with the body) had none until the owner heard them; the owner approved them
+## (build 04ddc7d) and T-286 round 2 (D-217) gives chapter 2's hand-opened doors the same quiet sound.
 
 var chapter: Node3D
 var old_mute: bool
@@ -45,9 +46,18 @@ func test_chapter1_doors_have_their_sounds() -> void:
 		assert_false((door.get_node("HingedDoorAudio") as AudioStreamPlayer3D).playing, "silent at the start: " + path)
 
 
-func test_chapter2_doors_stay_silent() -> void:
+func test_chapter2_hand_doors_have_their_sounds() -> void:
 	var room: Node3D = await _open("res://scenes/main/chapter2.tscn", "Chapter2Director")
-	assert_eq(_sources(room), 0, "chapter 2 has no door sounds yet")
+	var fitted := 0
+	for path: String in HingedDoorAudio.DOORS:
+		var door := HingedDoor.of(room.get_node_or_null(path))
+		if door == null:
+			continue
+		fitted += 1
+		assert_eq(_sources(door), 1, "one source: " + path)
+		assert_false((door.get_node("HingedDoorAudio") as AudioStreamPlayer3D).playing, "silent at the start: " + path)
+	assert_true(fitted >= 1, "chapter 2 opens the balcony door by hand")
+	assert_eq(_sources(room), fitted, "no door sound without its hand-opened door")
 
 
 func _sources(root: Node) -> int:

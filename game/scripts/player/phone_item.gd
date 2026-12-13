@@ -3,6 +3,11 @@ extends Node3D
 
 signal battery_empty
 
+## T-286 round 2 (D-217): a soft click when the player turns the flashlight on or off (the CCTV app's switch,
+## -46 LUFS: very quiet). Only the player's own key clicks; a flat battery or putting the phone away is silent.
+const FLASHLIGHT_CLICK := preload("res://audio/ch1v2/cctv_switch.ogg")
+const FLASHLIGHT_CLICK_DB := 0.0
+
 @export_range(0.0, 100.0) var battery: float = 100.0:
 	set(value):
 		battery = clampf(value, 0.0, 100.0) if is_finite(value) else 0.0
@@ -53,7 +58,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_raised(not raised)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("flashlight"):
+		var was_on := flashlight.visible
 		set_flashlight(not flashlight.visible)
+		if flashlight.visible != was_on:
+			_click_flashlight()
 		get_viewport().set_input_as_handled()
 
 
@@ -71,6 +79,19 @@ func set_raised(value: bool) -> void:
 	raised = value
 	model.visible = raised
 	EventBus.phone_raised.emit(raised)
+
+
+## T-286 round 2: the flashlight key's click, on the UI side (the phone is in the player's hand).
+func _click_flashlight() -> void:
+	var click := get_node_or_null("FlashlightClick") as AudioStreamPlayer
+	if click == null:
+		click = AudioStreamPlayer.new()
+		click.name = "FlashlightClick"
+		click.stream = FLASHLIGHT_CLICK
+		click.bus = &"SFX"
+		click.volume_db = FLASHLIGHT_CLICK_DB
+		add_child(click)
+	click.play()
 
 
 func set_flashlight(value: bool) -> void:

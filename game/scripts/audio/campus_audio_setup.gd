@@ -36,6 +36,22 @@ const CONCRETE_RECTS: Array[Rect2] = [
 	Rect2(43.5, 193.5, 43.0, 33.0),     # LibraryApron
 ]
 
+## T-286 round 2 (D-217): a fluorescent hum at a few lamps only, 2 dB under floor 4's (fluorescent_hum.ogg, -44
+## LUFS), heard within a few metres. Building B: the middle lamp of floors 1-3. The canteen hall's hums hang on
+## the look's tube lamps (canteen_look.gd); with the look off, on its middle ceiling lamp.
+const HUM_DB := -12.0
+const HUM_UNIT := 2.0
+const HUM_RANGE := 5.0
+const BUILDING_B_HUMS: Array[String] = ["BuildingB/KitDetail1/Light21", "BuildingB/KitDetail2/Light21",
+	"BuildingB/KitDetail3/Light21"]
+const CANTEEN_HUM_LOOK_OFF := "Canteen/CeilingLight33"
+## T-286 round 2: water dripping, sparse (one drop every 6-15 s) and quiet, where the look draws wet concrete: over
+## the collapsed fire stairs of building B and in the canteen store's back corner. Campus world space.
+const DRIPS: Array = [["FireStairsDrip", Vector3(46.2, -6.4, -1.3)], ["CanteenStoreDrip", Vector3(207.5, -7.6, 50.6)]]
+const DRIP_CLIPS: Array[AudioStream] = [preload("res://audio/sfx/water_drip_01.ogg"),
+	preload("res://audio/sfx/water_drip_02.ogg"), preload("res://audio/sfx/water_drip_03.ogg")]
+const DRIP_DB := -16.0
+
 ## [node_name, ReverbZone.Preset, mix_priority, center, size] in Campus world space.
 const REVERB_ZONES: Array = [
 	["BuildingBCorridors", ReverbZone.Preset.CORRIDOR, 1, Vector3(22.0, -4.975, -1.75), Vector3(44.0, 9.85, 11.7)],
@@ -58,6 +74,11 @@ static func apply(director: Node, campus: Node3D, player: Node3D) -> Node3D:
 		var footsteps := player.get_node_or_null("Footsteps") as FootstepPlayer
 		if footsteps != null:
 			footsteps.surface_resolver = Callable(CampusAudioSetup, "resolve_surface")
+	if campus != null:
+		for path: String in BUILDING_B_HUMS:
+			add_hum(campus.get_node_or_null(path) as Light3D)
+		if not MapLook.is_on():
+			add_hum(campus.get_node_or_null(CANTEEN_HUM_LOOK_OFF) as Light3D)
 	if director == null:
 		return null
 	var existing := director.get_node_or_null("CampusReverbZones") as Node3D
@@ -78,8 +99,38 @@ static func apply(director: Node, campus: Node3D, player: Node3D) -> Node3D:
 		shape_node.shape = box
 		zone.add_child(shape_node)
 		holder.add_child(zone)
+	for entry: Array in DRIPS:
+		var drip := AmbientEmitter.new()
+		drip.name = String(entry[0])
+		drip.position = entry[1] as Vector3
+		drip.playback_mode = AmbientEmitter.PlaybackMode.RANDOM_INTERVAL
+		drip.clips = DRIP_CLIPS
+		drip.interval_min = 6.0
+		drip.interval_max = 15.0
+		drip.bus = &"Ambience"
+		drip.volume_db = DRIP_DB
+		drip.unit_size = 3.0
+		drip.max_distance = 14.0
+		holder.add_child(drip)
 	director.add_child(holder)
 	return holder
+
+
+## T-286 round 2: a quiet LightHum on `light` (follows the lamp: silent while it is hidden or off). Safe to repeat.
+static func add_hum(light: Light3D) -> LightHum:
+	if light == null or light.has_node("LightHum"):
+		return null
+	var hum := LightHum.new()
+	hum.name = "LightHum"
+	hum.light = light
+	hum.bus = &"Ambience"
+	hum.volume_db = HUM_DB
+	hum.unit_size = HUM_UNIT
+	hum.max_distance = HUM_RANGE
+	hum.pitch_variation = 0.0
+	hum.volume_variation_db = 0.0
+	light.add_child(hum)
+	return hum
 
 
 static func inside_stadium_pitch(x: float, z: float) -> bool:

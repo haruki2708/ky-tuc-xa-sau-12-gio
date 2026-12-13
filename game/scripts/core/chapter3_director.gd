@@ -56,7 +56,14 @@ const FIRE_ALARM_AT := Vector3(0.9, -8.5, 0.12)
 const FIRE_ALARM_MODEL := "res://assets/models/graphics_pilot/realistic_map/wave2/fire_alarm.glb"
 const FIRE_BELL_AT := Vector3(42.0, -9.9, 2.0)
 const FIRE_BELL_SECONDS := 20.0
-const FIRE_BELL_STREAM := "res://audio/ch1v2/lock_alarm.ogg"
+## T-286 round 2 (D-217): T-212's soft fire bell (-36 LUFS, 4 s) replaces the borrowed lock alarm (-30 LUFS).
+const FIRE_BELL_STREAM := "res://audio/graphics_upgrade/fire_bell_soft.ogg"
+## T-286 round 2: quiet one-shots for events that made no sound (levels from T-285's measurements).
+const EXTINGUISHER_BANG := preload("res://audio/ch3/bar_hit.ogg")
+const FIRE_DOOR_LATCH := preload("res://audio/sfx/door_latch.ogg")
+const FIRE_DOOR_OPEN := preload("res://audio/hinged_doors/aluminium_glass_open.ogg")
+const STADIUM_BREAKER_ON := preload("res://audio/ch1v2/power_switch.ogg")
+const STADIUM_BREAKER_OFF := preload("res://audio/ch1v2/power_short.ogg")
 ## Rooms of building B (D-061, T-191): zombies come out of the rooms Trung walks
 ## past. Per floor: room number -> zombies inside. Floor 2 keeps only the 203
 ## crowd (D-062); room 408 opens after the key (_wave_408).
@@ -301,9 +308,11 @@ func _stadium() -> void:
 	_scare(&"stadium_lights")
 	if _campus != null and _campus.has_method("set_stadium_lights"):
 		_campus.set_stadium_lights(true)
+		_stadium_breaker(STADIUM_BREAKER_ON, 0.0)
 		get_tree().create_timer(1.5 * time_scale, false).timeout.connect(func() -> void:
 			if is_instance_valid(_campus):
-				_campus.set_stadium_lights(false))
+				_campus.set_stadium_lights(false)
+				_stadium_breaker(STADIUM_BREAKER_OFF, -10.0))
 	if _ch3_music != null:
 		_ch3_music.set_wave(true)
 	_story(["near:ngu_keep"])
@@ -501,6 +510,9 @@ func _place_uses() -> void:
 				return
 			door.enabled = false
 			GameState.set_flag(&"ch3_fire_door_open", true)
+			# T-286 round 2: the key turns, then the metal leaf swings (quiet, as T-244's doors).
+			SfxOneShot.play_at(self, FIRE_DOOR_LATCH, door.global_position + Vector3.UP, -6.0, 1.0, 10.0)
+			SfxOneShot.play_at(self, FIRE_DOOR_OPEN, door.global_position + Vector3.UP, -6.0, 1.0, 10.0, 0.35)
 			if _campus.has_method("set_fire_door_open"):
 				_campus.set_fire_door_open(true))
 	var extinguisher := _use("Extinguisher2F", "PROMPT_CH3_EXTINGUISHER", Vector3(0.5, 0.8, 0.5))
@@ -509,6 +521,8 @@ func _place_uses() -> void:
 			_alarm_sounded = true
 			GameState.set_flag(&"ch3_alarm", true)
 			EventBus.noise_emitted.emit(extinguisher.global_position, 25.0, &"extinguisher")
+			# T-286 round 2: the bang the crowd hears (-35 LUFS, heard across the floor-2 corridor).
+			SfxOneShot.play_at(self, EXTINGUISHER_BANG, extinguisher.global_position, 0.0, 6.0, 25.0)
 			_pull_crowd_203(extinguisher.global_position))
 	_place_fire_alarm()
 
@@ -792,6 +806,20 @@ func _on_fire_alarm() -> void:
 	EventBus.noise_emitted.emit(FIRE_BELL_AT, 45.0, &"fire_alarm")
 	_pull_crowd(_crowd_1f, Vector3(FIRE_BELL_AT.x - 0.6, FLOOR1_Y, FIRE_BELL_AT.z), false)
 	_ring_bell(FIRE_BELL_AT + Vector3(0.0, 2.2, -1.8), FIRE_BELL_SECONDS)
+
+
+## T-286 round 2 (D-217): the floodlights' breaker, from the pole nearest the player (the scare only had music).
+func _stadium_breaker(stream: AudioStream, volume_db: float) -> void:
+	var poles := _campus.get_node_or_null("Stadium/Floodlights") as Node3D if _campus != null else null
+	if poles == null or _player == null:
+		return
+	var nearest: Node3D = null
+	for pole in poles.get_children():
+		if pole is Light3D and (nearest == null or (pole as Node3D).global_position.distance_to(_player.global_position)
+				< nearest.global_position.distance_to(_player.global_position)):
+			nearest = pole as Node3D
+	if nearest != null:
+		SfxOneShot.play_at(self, stream, nearest.global_position, volume_db, 25.0, 150.0)
 
 
 func _ring_bell(at: Vector3, seconds: float) -> void:
