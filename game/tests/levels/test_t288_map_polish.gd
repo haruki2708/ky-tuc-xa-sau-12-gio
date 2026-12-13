@@ -6,6 +6,7 @@ const MODELS := "res://assets/models/graphics_pilot/realistic_map/"
 var fixture: Node3D
 var was_on: bool
 var was_read: bool
+var was_indoors: bool
 var old_room: AABB
 var old_boxes: Array[AABB]
 
@@ -13,6 +14,7 @@ var old_boxes: Array[AABB]
 func before_each() -> void:
 	was_on = MAP_LOOK.enabled
 	was_read = MAP_LOOK._args_read
+	was_indoors = MAP_LOOK._indoor
 	old_room = MAP_LOOK._room407
 	old_boxes = MAP_LOOK._room_boxes.duplicate()
 	MAP_LOOK._args_read = true
@@ -24,6 +26,7 @@ func after_each() -> void:
 	await wait_frames(3)
 	MAP_LOOK.enabled = was_on
 	MAP_LOOK._args_read = was_read
+	MAP_LOOK._indoor = was_indoors
 	MAP_LOOK._room407 = old_room
 	MAP_LOOK._room_boxes = old_boxes
 	RenderingServer.global_shader_parameter_set(&"look_age", 0.0)
@@ -137,6 +140,23 @@ func test_outdoor_layers_use_local_copies_and_leave_the_grass_alone() -> void:
 						assert_true(mesh.name == &"Paint" or material.next_pass != null, "local pass on %s" % mesh.name)
 			assert_eq(changed, GROUND[path].size() if enabled else 0, path)
 			ground.free()
+		_check_tree_finishes(enabled)
+
+
+func _check_tree_finishes(enabled: bool) -> void:
+	var rest := preload("res://scenes/levels/campus/rest_real.gd").new()
+	var cluster := Node3D.new()
+	cluster.name = "Trees"
+	# One point each on the avenue, by building B and in the western row.
+	rest._trees(cluster, PackedVector3Array([Vector3(115, 0, -10), Vector3(17, 0, -10), Vector3(80, 0, 120)]))
+	for species: String in ["Bang", "Phuong", "Xacu"]:
+		for part: String in ["Bark", "Leaves", "LeavesMid", "Far"]:
+			var instance := rest.get_node("Trees/" + species + part) as MultiMeshInstance3D
+			assert_eq(instance.multimesh.instance_count, 1, species + part)
+			assert_eq(instance.material_override is ShaderMaterial, enabled and part == "Bark", species + part)
+			assert_true(instance.multimesh.mesh.surface_get_material(0).next_pass == null, "keep the shared mesh intact")
+	cluster.free()
+	rest.free()
 
 
 func test_paper_is_flat_and_clear_of_the_chapter_four_action() -> void:
@@ -148,8 +168,8 @@ func test_paper_is_flat_and_clear_of_the_chapter_four_action() -> void:
 		var floor4 := Node3D.new()
 		floor4.name = "Floor4"
 		scene.add_child(floor4)
-		var room := Node3D.new()
-		room.name = "Room407"
+		var room := ROOM.instantiate() as Node3D
+		room.position = Vector3(30, 0, 0)
 		floor4.add_child(room)
 		var director := Node.new()
 		director.name = "Chapter4Director"
@@ -162,9 +182,18 @@ func test_paper_is_flat_and_clear_of_the_chapter_four_action() -> void:
 			assert_eq(pages.get_child_count(), 0, "bare paper mesh, no collider, light or navigation")
 			var faces := pages.mesh.get_faces()
 			assert_eq(faces.size(), 32 * 3, "six vertices per sheet, 32 triangles")
+			var routes := _room_routes(room.get_node("ManagerNavigation"))
+			assert_true(routes.size() > 50, "navigation baked around the furnished room")
 			var markers := anchors.get_node("Room407") as Node3D
 			var start := (anchors.get_node("Start_407") as Marker3D).position - markers.position
 			for j in range(0, faces.size(), 6):
+				var sheet := PackedVector2Array()
+				for corner: int in [0, 1, 2, 5]:
+					var vertex := faces[j + corner]
+					sheet.append(Vector2(vertex.x, vertex.z))
+				for route: PackedVector2Array in routes:
+					assert_true(Geometry2D.intersect_polygons(sheet, route).is_empty(),
+						"sheet %d clear of the manager's path" % (j / 6))
 				var bounds := AABB(faces[j], Vector3.ZERO)
 				for k in range(1, 6):
 					bounds = bounds.expand(faces[j + k])
@@ -183,6 +212,19 @@ func test_paper_is_flat_and_clear_of_the_chapter_four_action() -> void:
 						Vector2(target.x, target.z)) > 0.9, "clear of " + id)
 		scene.free()
 	anchors.free()
+
+
+func _room_routes(region: NavigationRegion3D) -> Array[PackedVector2Array]:
+	var routes: Array[PackedVector2Array] = []
+	var nav := region.navigation_mesh
+	var vertices := nav.vertices
+	for i in nav.get_polygon_count():
+		var route := PackedVector2Array()
+		for index: int in nav.get_polygon(i):
+			var point := region.transform * vertices[index]
+			route.append(Vector2(point.x, point.z))
+		routes.append(route)
+	return routes
 
 
 func test_fittings_change_only_the_named_surfaces() -> void:

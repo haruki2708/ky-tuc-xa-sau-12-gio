@@ -72,7 +72,8 @@ static func _back_finish(mesh: MeshInstance3D) -> void:
 			continue
 		var paint := source.resource_name == "W5DoorPaint"
 		var local := source.duplicate() as ORMMaterial3D
-		local.albedo_color = Color(1.31, 1.66, 1.45) if paint else Color(1.92, 1.42, 0.91)
+		# Compensate for the strong green cast already baked into the paint.
+		local.albedo_color = Color(1.48, 1.35, 1.64) if paint else Color(1.92, 1.67, 1.35)
 		mesh.set_surface_override_material(i, local)
 
 

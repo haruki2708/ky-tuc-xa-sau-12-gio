@@ -80,15 +80,15 @@ const CH4_MESS := [
 	["room407_batch2/books.glb", Vector3(1.25, 0.0, -5.0), Vector3(0, 50, 0)],
 ]
 const CH4_MESS_NAME := "MapLookCh4Mess"
-## T-288: scattered notebook pages in the narrow gaps between the mat,
-## fallen bedding and desk. Room-local x, z, yaw in degrees.
+## T-288: three loose groups beside the desk, backpack and fridge, in
+## the gaps outside the manager's route. Room-local x, z, yaw in degrees.
 const PAGES := [
-	Vector3(2.64, -3.75, -21), Vector3(2.84, -3.89, 11), Vector3(3.12, -3.67, 26),
-	Vector3(3.34, -4.02, -52), Vector3(3.47, -3.85, -9), Vector3(3.67, -3.71, 34),
-	Vector3(3.97, -3.97, 74), Vector3(4.14, -3.45, -25), Vector3(4.29, -3.29, 17),
-	Vector3(4.13, -2.92, 5), Vector3(4.25, -2.27, -26), Vector3(4.12, -2.08, 8),
-	Vector3(4.32, -1.84, 59), Vector3(4.67, -2.32, 30), Vector3(2.63, -4.20, 72),
-	Vector3(3.30, -4.72, 12),
+	Vector3(2.68, -4.43, -8), Vector3(2.72, -4.15, 16), Vector3(2.64, -4.07, 8),
+	Vector3(2.73, -4.80, 84), Vector3(3.47, -4.54, 14), Vector3(3.59, -4.27, 69),
+	Vector3(3.80, -4.21, -7), Vector3(3.72, -4.81, 81), Vector3(4.35, -3.77, 3),
+	Vector3(4.46, -3.64, 59), Vector3(4.71, -3.74, 77), Vector3(4.50, -3.39, 18),
+	Vector3(4.38, -3.22, -12), Vector3(4.53, -3.03, 5), Vector3(4.67, -2.85, -64),
+	Vector3(4.83, -2.87, -88),
 ]
 
 
