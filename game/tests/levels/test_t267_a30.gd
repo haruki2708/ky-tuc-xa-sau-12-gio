@@ -26,7 +26,9 @@ const SCENES := {
 const FLOOR4 := "res://scenes/levels/floor4/floor4.tscn"
 const RULES_PAPER := "Door407/Pivot/RulesPaper"
 ## floor4.tscn on main 53d4d0e: the md5 of its rows without RulesPaper's, and RulesPaper's own row.
-const FLOOR4_WITHOUT_RULES := "415f5fe3979f9e177f7968130988d018"
+## T-286 (D-217): + Corridor/RoomsReverbZone (Area3D, collision_layer 0, two shapes over rooms 401-406 and 408),
+## an audio-only zone. Without its three rows floor4 still prints 415f5fe3979f9e177f7968130988d018 (checked 13/12/2026).
+const FLOOR4_WITHOUT_RULES := "536397eca4bc3b110eeca2e2bcb3565d"
 const RULES_ROW_MAIN := "Door407/Pivot/RulesPaper|Node3D|(-0.44, 1.39, -0.025)(0.0, 0.0, 0.0)(1.0, 1.0, 1.0)|process_mode=0|process_priority=0|process_physics_priority=0|process_thread_group=0|physics_interpolation_mode=0|auto_translate_mode=0|editor_description=|rotation_edit_mode=0|rotation_order=2|top_level=false|visible=true|visibility_parent=|script=<null>"
 const RULES_AT := Vector3(-0.44, 1.39, -0.063)
 ## "A few centimetres" (card): each side of a thing's bounds.
