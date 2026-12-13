@@ -408,8 +408,11 @@ func _update_mirror_follow() -> void:
 
 
 func _exit_tree() -> void:
-	# Floor 4's Environment is shared by every instance of the scene: hand it back untouched.
+	# Floor 4's Environment is shared by every instance of the scene (the ResourceLoader cache keeps floor4.tscn's
+	# sub-resource): hand it back untouched, its values and the meta _blend keeps on it (T-287).
 	_apply_room_lighting(0.0)
+	_forget(_environment)
+	_forget(_torch)
 	_environment = null
 	_torch = null
 
@@ -426,6 +429,11 @@ func _blend_room_lighting(delta: float) -> void:
 	var torch := camera.find_child("Flashlight", true, false) as SpotLight3D if camera else null
 	if environment != _environment or torch != _torch:
 		_apply_room_lighting(0.0)
+		# The one left behind (MapLook swaps in its own copy; campus leaving hands floor 4's back) loses the meta too.
+		if environment != _environment:
+			_forget(_environment)
+		if torch != _torch:
+			_forget(_torch)
 		_environment = environment
 		_torch = torch
 	elif weight == _inside_weight and level == _tube_level:
@@ -463,6 +471,16 @@ static func _blend(target: Object, room: Dictionary, weight: float) -> void:
 	var outside: Dictionary = target.get_meta(&"outside_lighting")
 	for property: String in room:
 		target.set(property, lerp(outside[property], room[property], weight))
+
+
+## Drops the meta _blend keeps on target. Call it only after the target is back at its outside values
+## (_apply_room_lighting(0.0)): the next _blend then takes those again as its own.
+static func _forget(target: Object) -> void:
+	if not is_instance_valid(target):
+		return
+	for key: StringName in [&"outside_lighting", &"outside_ssao", &"outside_ssao_radius"]:
+		if target.has_meta(key):
+			target.remove_meta(key)
 
 
 ## Chapter 2's fog sheet and manager reflection were sized for the PS1 mirror (0.5 x 0.65 m,

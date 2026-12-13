@@ -2,6 +2,8 @@ extends Node
 ## Headless test runner. Usage (from repo root): tools/test.ps1
 ## Exit code 0 = all passed, 1 = failures. Optional filter via user arg:
 ##   godot --headless --path game res://tests/run_tests.tscn -- --filter=player
+## Optional ordered file list (comma-separated, runs in exact order):
+##   godot --headless --path game res://tests/run_tests.tscn -- --files=levels/test_t266_room407.gd,levels/test_t267_a30.gd
 
 const TEST_ROOT := "res://tests"
 
@@ -9,13 +11,26 @@ const TEST_ROOT := "res://tests"
 func _ready() -> void:
 	# Root is still setting up children during _ready; tests need to add nodes.
 	await get_tree().process_frame
-	var filter := _get_filter()
-	var files := _find_tests(TEST_ROOT)
-	files.sort()
+	var args := OS.get_cmdline_user_args()
+	var filter := parse_filter_arg(args)
+	var requested_files := parse_files_arg(args)
+	var discovered := _find_tests(TEST_ROOT)
+	discovered.sort()
+	var files := discovered
+	if not requested_files.is_empty():
+		var resolved := resolve_file_list(discovered, requested_files)
+		var errors: PackedStringArray = resolved["errors"]
+		if not errors.is_empty():
+			for err: String in errors:
+				print("  FAIL run_tests.gd: " + err)
+			print("RESULT: 0 passed, %d failed" % errors.size())
+			get_tree().quit(1)
+			return
+		files = resolved["files"]
 	var passed := 0
 	var failed := 0
 	for path in files:
-		if filter != "" and not path.contains(filter):
+		if requested_files.is_empty() and filter != "" and not path.contains(filter):
 			continue
 		var script: GDScript = load(path)
 		for method in script.get_script_method_list():
@@ -39,11 +54,50 @@ func _ready() -> void:
 	get_tree().quit(1 if failed > 0 else 0)
 
 
-func _get_filter() -> String:
-	for arg in OS.get_cmdline_user_args():
+static func parse_filter_arg(args: PackedStringArray) -> String:
+	for arg in args:
 		if arg.begins_with("--filter="):
 			return arg.trim_prefix("--filter=")
 	return ""
+
+
+static func parse_files_arg(args: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for arg in args:
+		if arg.begins_with("--files="):
+			for raw in arg.trim_prefix("--files=").split(",", false):
+				var token := raw.strip_edges().replace("\\", "/")
+				if not token.is_empty():
+					out.append(token)
+	return out
+
+
+static func resolve_file_list(discovered: PackedStringArray, requested: PackedStringArray) -> Dictionary:
+	var files: PackedStringArray = []
+	var errors: PackedStringArray = []
+	for raw_token in requested:
+		var token := raw_token.strip_edges().replace("\\", "/")
+		if token.begins_with("game/"):
+			token = token.trim_prefix("game/")
+		var rooted := token if token.begins_with("res://") else ("res://" + token if token.begins_with("tests/") else TEST_ROOT.path_join(token))
+		var exact: PackedStringArray = []
+		for path in discovered:
+			if path == token or path == rooted:
+				exact.append(path)
+		if exact.size() == 1:
+			files.append(exact[0])
+			continue
+		var suffix: PackedStringArray = []
+		for path in discovered:
+			if path.ends_with("/" + token):
+				suffix.append(path)
+		if suffix.size() == 1:
+			files.append(suffix[0])
+		elif suffix.is_empty():
+			errors.append("Unknown test file in --files: " + raw_token)
+		else:
+			errors.append("Ambiguous test file in --files (%s -> %s)" % [raw_token, ", ".join(suffix)])
+	return {"files": files, "errors": errors}
 
 
 func _find_tests(dir_path: String) -> PackedStringArray:
