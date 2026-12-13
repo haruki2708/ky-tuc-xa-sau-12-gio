@@ -1,5 +1,5 @@
 # T-284 — Công cụ chạy full test theo phần, có khoá Godot, chạy tiếp được khi bị ngắt
-- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216) | Trạng thái: **giao 13/12/2026** | Nhánh: `lane-c/T-284-full-test-parts-tool`.
+- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216) | Trạng thái: **xong 13/12/2026, merge `879f9066`; full test chạy bằng chính công cụ: 25/25 phần, 1142 đạt / 0 hỏng, check 0 lỗi** | Nhánh: `lane-c/T-284-full-test-parts-tool`.
 - Đọc trước: [`BAN_GIAO_LANE_C_E_2026-12-13.md`](../handoff/BAN_GIAO_LANE_C_E_2026-12-13.md), `AGENTS.md`, `tools/test.ps1`, `tools/check.ps1`, `game/tests/run_tests.gd`.
 
 ## Vì sao
@@ -147,3 +147,9 @@ Thêm vào đầu script, và tóm tắt cách dùng trong Handoff.
 - **Còn dở:** không có trong phạm vi lane C.
 - **Yêu cầu thay đổi ngoài phạm vi:** không có.
 - **Ghi chú nhỏ cho integrator khi merge:** sau khi chuyển 6 phần thư mục sang `tests/<dir>/` để bỏ 15 test chạy lặp (`test_t264_buildings`, `test_t278_building_b_look`, `test_t281_building_b_props`, `test_t244_door_audio_wiring`) và thêm 4 test mới của T-284, tổng số test thật duy nhất của full test dự kiến là **1142** (1138 trên `main` + 4 test mới), không còn bị đếm lặp 15 test như các lượt lọc `ui`/`audio` trước đây.
+
+## Review (integrator, 13/12/2026)
+- **Đạt.** Phạm vi đúng lane C (`tools/test_parts.ps1`, `game/tests/tools/test_test_parts_tool.gd`, card). Script chỉ nhả khoá do chính nó lấy, trong `finally`; chỉ trả `default_bus_layout.tres` khi trước lượt file sạch; không xoá gì khác.
+- Phát hiện quan trọng: bộ lọc trần `ui` và `audio` khớp nhầm test ở thư mục khác (`building`, `door_audio`), nên các tổng số full test integrator ghi trước đây bị tính trùng khoảng 15 test (kết quả đạt/hỏng không đổi). Công cụ neo các phần thư mục thành `tests/<thư mục>/`.
+- Integrator chạy full test khi merge bằng chính công cụ: `pwsh tools/test_parts.ps1 -Check -RunName t284_merge`, 25/25 phần đạt, **1142 đạt / 0 hỏng**, check 0 lỗi (`build/test_parts/t284_merge/summary.txt`). Từ nay integrator dùng công cụ này cho mọi lần merge; bị ngắt thì `-Resume <tên lượt>`.
+- Hai cảnh báo smoke: vô hại, có từ T-129/T-161 (tháng 10), không sửa.
