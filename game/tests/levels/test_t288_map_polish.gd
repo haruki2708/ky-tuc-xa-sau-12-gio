@@ -2,6 +2,7 @@ extends TestCase
 ## T-288: use real room instances in the same process, with the look on first.
 const MAP_LOOK := preload("res://rendering/map_look.gd")
 const ROOM := preload("res://scenes/levels/floor4/room_407.tscn")
+const MODELS := "res://assets/models/graphics_pilot/realistic_map/"
 var fixture: Node3D
 var was_on: bool
 var was_read: bool
@@ -109,3 +110,30 @@ func test_stair_breaks_avoid_the_landing_and_the_adjacent_flight() -> void:
 					if id != "FireSlabs":
 						assert_true(box.end.y < -6.56 and box.end.y > -6.6, id + " sits on the floor")
 		scene.free()
+
+
+func test_outdoor_layers_use_local_copies_and_leave_the_grass_alone() -> void:
+	const FINISH := preload("res://scenes/levels/campus/outdoor_look.gd")
+	const GROUND := {
+		"wave7/ground.glb": ["Paved", "Road", "Paint"],
+		"wave6/strip_canteen.glb": ["Pavers", "Yard"],
+		"wave3/paving_block.glb": ["Paving"],
+	}
+	for enabled: bool in [true, false]:
+		MAP_LOOK.enabled = enabled
+		for path: String in GROUND:
+			var ground := (load(MODELS + path) as PackedScene).instantiate() as Node3D
+			FINISH.apply(ground)
+			var changed := 0
+			for mesh: MeshInstance3D in ground.find_children("*", "MeshInstance3D", true, false):
+				for i in mesh.mesh.get_surface_count():
+					var original := mesh.mesh.surface_get_material(i)
+					var material := mesh.get_active_material(i)
+					var target: bool = enabled and String(mesh.name) in GROUND[path]
+					assert_eq(material != original, target, "%s/%s" % [path, mesh.name])
+					assert_true(original.next_pass == null, "source has no overlay")
+					if material != original:
+						changed += 1
+						assert_true(mesh.name == &"Paint" or material.next_pass != null, "local pass on %s" % mesh.name)
+			assert_eq(changed, GROUND[path].size() if enabled else 0, path)
+			ground.free()

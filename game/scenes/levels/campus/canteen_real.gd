@@ -12,6 +12,8 @@ const NO_SHADOW := ["Trays", "Ware", "PanFood", "SneezeGlass", "PriceBoards", "P
 
 
 func _ready() -> void:
+	if name == &"StripCanteen":
+		preload("res://scenes/levels/campus/outdoor_look.gd").apply(self)
 	for layer in get_children():
 		var far: float = RANGES.get(String(layer.name), 0.0)
 		for mesh: MeshInstance3D in layer.find_children("*", "MeshInstance3D", true, false):

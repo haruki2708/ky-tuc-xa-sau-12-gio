@@ -28,9 +28,11 @@ const ROADS := [[0.0, 180.0, -19.0, -11.0, true], [306.0, 314.0, -30.0, 166.0, f
 	[76.0, 84.0, -15.0, 169.0, false]]
 
 var _meshes := {}
+var _bark_materials := {}
 
 
 func _ready() -> void:
+	preload("res://scenes/levels/campus/outdoor_look.gd").apply(self)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		var name := String(mesh.name)
 		if name in NO_SHADOW or name.begins_with("Small_") or name.begins_with("Shrubs_"):
@@ -115,6 +117,11 @@ func _multi(holder: Node3D, name: String, mesh: Mesh, local: Transform3D, xforms
 	var instance := MultiMeshInstance3D.new()
 	instance.name = name
 	instance.multimesh = multi
+	if name.ends_with("Bark") and (load("res://rendering/map_look.gd") as GDScript).call("is_on"):
+		var bark := mesh.surface_get_material(0) as StandardMaterial3D
+		if not _bark_materials.has(bark):
+			_bark_materials[bark] = preload("res://scenes/levels/campus/outdoor_look.gd").bark(bark)
+		instance.material_override = _bark_materials[bark]
 	# Where each one stands (tests read it: a headless renderer keeps no MultiMesh transforms).
 	var origins := PackedVector3Array()
 	for xform in xforms:

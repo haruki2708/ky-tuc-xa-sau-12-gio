@@ -9,6 +9,7 @@ const NO_SHADOW := ["Leaves", "LeavesFar", "Planting", "Litter"]
 
 
 func _ready() -> void:
+	preload("res://scenes/levels/campus/outdoor_look.gd").apply(self)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		var part := String(mesh.name)
 		if part in NO_SHADOW:
