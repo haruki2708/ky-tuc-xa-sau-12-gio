@@ -307,8 +307,7 @@ func _furnish() -> void:
 		LOOK.nets(self)
 		LOOK.painted_steel(self)
 		if shell_t222:
-			LOOK.shell()
-		if shell_t222:
+			LOOK.shell(_furnished)
 			_balcony_lights = LOOK.balcony_lights(self, _furnished)
 			LOOK.outside_glow(_furnished)
 	for prop_name: String in MIRROR_GLASS:
