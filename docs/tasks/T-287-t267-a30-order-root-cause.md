@@ -1,5 +1,5 @@
 # T-287 — Tìm vì sao `test_t267_a30` hỏng khi chạy sau `test_t261`…`test_t266`
-- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216, D-219) | Trạng thái: **giao 14/12/2026** | Nhánh: `lane-c/T-287-t267-a30-order`.
+- Lane: **C** (Gemini, Google AI Ultra, `gemini-4-neon-xhigh`; D-216, D-219) | Trạng thái: **lane C xong 14/12/2026; integrator sửa code game trên nhánh `integrator/T-287-merge` (D-220); chờ merge sau danh sách lỗi chơi thử (D-219)** | Nhánh: `lane-c/T-287-t267-a30-order`.
 - Đọc trước: [`BAN_GIAO_LANE_C_E_2026-12-13.md`](../handoff/BAN_GIAO_LANE_C_E_2026-12-13.md), `AGENTS.md`, [T-284](T-284-full-test-parts-tool.md) (công cụ `tools/test_parts.ps1`), [T-267](T-267-realistic-graphics-wave10-cctv-room407.md) (mục a30, quanh dòng 537), [T-286](T-286-audio-after-map-look-fixes.md) (lần đổi dấu vân gần nhất, quanh dòng 144), `game/tests/levels/test_t267_a30.gd`, `game/tests/run_tests.gd`, `tools/test.ps1`.
 - **Không merge vào main trước khi chủ dự án gửi danh sách lỗi chơi thử bản `31467bd4` (D-219).** Lane chỉ push nhánh; integrator review, merge sau.
 
@@ -157,3 +157,33 @@ Toàn bộ lệnh Godot chạy ở nền trước dưới khoá `D:\GAME_WORK\GO
 
 - **Chưa kiểm / không làm (đúng phạm vi card):** không chạy full test, không chạy `tools/check.ps1` đầy đủ, không chạy bot, không đo FPS, không sửa code game, không merge vào `main` (D-219).
 - **Yêu cầu thay đổi ngoài phạm vi:** đề xuất sửa `game/scenes/levels/room407/room407.gd` (và tuỳ chọn `floor4.tscn`, `campus.tscn`) như mục 6 để integrator/lane B xử lý; lưu ý `game/tests/run_tests.gd` đã được thêm `--files=` theo lựa chọn mục 2 của card.
+
+## Review (integrator, 14/12/2026)
+
+- **Đạt.** Integrator đối chiếu với code và xác nhận nguyên nhân. `room407.gd` `_blend()` ghi 3 metadata (`outside_lighting`, `outside_ssao`, `outside_ssao_radius`) lên Environment dùng chung của `floor4.tscn` và `campus.tscn`. Hai chỗ bỏ quên chúng:
+  - `_exit_tree()` trả giá trị về như cũ nhưng không xoá metadata;
+  - khi Environment của thế giới đổi (campus rời cảnh, hoặc `MapLook` thay bằng bản sao), Environment cũ cũng bị bỏ lại nguyên metadata.
+- Tuỳ chọn `--files=` của `run_tests.gd` đạt: `--filter=` chạy như cũ, có 4 test tĩnh.
+- **Sửa code game (D-220, integrator, Opus 5.5):** trong `game/scenes/levels/room407/room407.gd`, thêm hàm `_forget()` xoá 3 metadata. Hàm được gọi ở `_exit_tree()`, và khi đổi Environment hay đèn pin thì gọi cho cái bị bỏ lại. Gọi sau `_apply_room_lighting(0.0)`, nên giá trị đã về như cũ trước khi xoá.
+  - Không làm đề xuất 2 (`resource_local_to_scene` trong `floor4.tscn`, `campus.tscn`): sửa code là đủ, khỏi đụng file cảnh.
+  - Lúc chơi mặc định không đổi gì: `MapLook` vẫn đọc metadata trên Environment đang dùng như trước.
+- **Test mới** `game/tests/levels/test_t287_room407_shared_environment.gd` (thuộc phần `levels/test_t28`), 2 ca:
+  - phòng 407 rời cảnh: Environment của `floor4.tscn` không còn metadata, giá trị như trước, lần tạo cảnh sau sạch;
+  - campus rời cảnh: Environment của `campus.tscn` cũng vậy.
+
+  Có bản sửa: 2 đạt / 0 hỏng. Tạm bỏ bản sửa: 0 đạt / 2 hỏng, đúng các assert về metadata.
+- **Test chạy trên nhánh** (khoá Godot, log ở `build/integrator/T287_*`):
+
+  | Test | Kết quả |
+  |---|---|
+  | `--files=levels/test_t266_room407.gd,levels/test_t267_a30.gd` | 9 đạt / 0 hỏng (`T267_A30_FLOOR4 536397eca4bc3b110eeca2e2bcb3565d`, trước khi sửa 8 / 1) |
+  | `levels/test_t26` | 89 / 0 (trước khi sửa 88 / 1) |
+  | `levels/test_room` | 70 / 0 |
+  | `levels/test_t27` | 13 / 0 |
+  | `levels/test_t28` | 13 / 0, chưa gồm test mới |
+  | `levels/test_t287` | 2 / 0 |
+  | `tools` | 61 / 0 |
+  | `core/test_chapter1` | 49 / 0 |
+  | `core/test_chapter4` | 15 / 0 |
+
+- **Còn lại khi merge** (sau danh sách lỗi chơi thử, D-219): full test bằng `tools/test_parts.ps1 -Check`. Giữ `levels/test_t267` là phần riêng; gộp lại hay không thì quyết sau.
