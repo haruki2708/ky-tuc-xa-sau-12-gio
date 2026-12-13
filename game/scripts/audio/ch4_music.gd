@@ -1,6 +1,9 @@
 class_name Ch4Music
 extends Node
 
+const OUTDOOR_RAIN_DB: float = 0.0
+const LIBRARY_RAIN_DB: float = -6.0
+
 @export_dir var sound_directory: String = Ch4AudioBank.DIRECTORY
 var area: StringName = &""
 var _music: AudioStreamPlayer
@@ -55,6 +58,11 @@ func _refresh() -> void:
 	Ch4AudioBank.play(_music, "music_hospital" if area == &"hospital" else "music_sparse", sound_directory)
 	if area == &"library":
 		Ch4AudioBank.play(_ambience, "library", sound_directory)
+		_rain.volume_db = LIBRARY_RAIN_DB
+		Ch4AudioBank.play(_rain, "drizzle", sound_directory)
+	elif area in [&"road", &"return_b"]:
+		_ambience.stop()
+		_rain.volume_db = OUTDOOR_RAIN_DB
 		Ch4AudioBank.play(_rain, "drizzle", sound_directory)
 	else:
 		_ambience.stop()

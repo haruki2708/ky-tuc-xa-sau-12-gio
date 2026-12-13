@@ -43,11 +43,7 @@ func set_area(value: StringName) -> void:
 		return
 	area = value
 	_chapter_active = true
-	for emitter in insect_emitters:
-		if is_instance_valid(emitter):
-			if not _insect_states.has(emitter.get_instance_id()):
-				_insect_states[emitter.get_instance_id()] = emitter._active
-			emitter.stop_emitting()
+	_silence_insects()
 	Ch3AudioBank.play(_bed, String(area) if area in [&"stairs", &"stadium", &"canteen"] else "wind", sound_directory)
 	if area in [&"stairs", &"canteen"]:
 		_scream.stop()
@@ -58,11 +54,7 @@ func _process(delta: float) -> void:
 	if _stopped or not _chapter_active:
 		return
 	# Prevent old zone callbacks from restarting the chapter 1 insect loop.
-	for emitter in insect_emitters:
-		if is_instance_valid(emitter):
-			if not _insect_states.has(emitter.get_instance_id()):
-				_insect_states[emitter.get_instance_id()] = emitter._active
-			emitter.stop_emitting()
+	_silence_insects()
 	if area.is_empty() or area in [&"stairs", &"canteen"]:
 		return
 	_until_scream -= delta
@@ -103,15 +95,33 @@ func _reset(_reason: Variant) -> void:
 	# Death/checkpoint remain within chapter 3: insects must stay off.
 
 
+func stop_bed() -> void:
+	area = &""
+	if _bed != null:
+		_bed.stop()
+	if _scream != null:
+		_scream.stop()
+
+
+func _silence_insects() -> void:
+	for emitter in insect_emitters:
+		if is_instance_valid(emitter):
+			if not _insect_states.has(emitter.get_instance_id()):
+				_insect_states[emitter.get_instance_id()] = emitter._active
+			emitter.stop_emitting()
+
+
 func _on_chapter(chapter: int) -> void:
 	_reset(null)
-	_chapter_active = chapter == 3
-	if not _chapter_active:
+	_chapter_active = chapter in [3, 4]
+	if _chapter_active:
+		_silence_insects()
+	else:
 		_restore_insects()
 
 
 func _on_finished(chapter: int) -> void:
-	if chapter == 3:
+	if chapter in [3, 4]:
 		_reset(null)
 		_chapter_active = false
 		_restore_insects()

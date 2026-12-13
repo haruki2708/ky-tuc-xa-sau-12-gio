@@ -221,7 +221,7 @@ Mỗi basename áp dụng cho `audio_source/ch3/raw/<name>.wav` và `game/audio/
 | bar_swing, bar_miss | Noise khí có envelope |
 | bar_hit, bar_bend, bar_break | Xung nặng khô và partial kim loại không hòa âm, burst gãy |
 | pant | Noise hơi thở có envelope hai pha, không tiếng người thật |
-| run_grass_01…04, run_concrete_01…04 | Xung va đất, noise cỏ và transient nền cứng; seed riêng mỗi mẫu |
+| run_grass_01…04, run_concrete_01…04 | Xung va đất, noise cỏ và transient nền cứng; seed riêng mỗi mẫu. **T-286 (D-217):** hạ từ −39 xuống **−53 LUFS** (ngang `slipper_run`), lọc thấp dịu 2,8 kHz (cỏ) / 2,4 kHz (bê tông) và giảm transient gắt |
 | wind, stadium, canteen, stairs | Noise gió lọc, cộng hưởng khác nhau; không có côn trùng/động vật |
 | far_scream, rescue_siren | Dao động điều tần/họa âm; hét vô ngôn và còi rất khẽ |
 | baton_buzz | Dao động điện 100 Hz, noise ngắt quãng |

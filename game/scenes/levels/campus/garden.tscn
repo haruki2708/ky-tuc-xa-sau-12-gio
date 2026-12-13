@@ -1493,7 +1493,7 @@ points = PackedVector3Array(0.0, -0.8, 1.1, 0.7778175, -0.8, 0.7778175, 1.1, -0.
 
 [node name="Paving" type="StaticBody3D" parent="."]
 position = Vector3(22, -9.93, 28)
-metadata/surface = &"tile"
+metadata/surface = &"concrete"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
