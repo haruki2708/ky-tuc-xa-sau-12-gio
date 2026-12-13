@@ -1,5 +1,5 @@
 # T-286 — Âm thanh sau đồ hoạ mới: sửa lỗi, bề mặt bước chân, vang, mưa, tiếng thêm
-- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **giao 13/12/2026, lượt 1** | Nhánh: `lane-e/T-286-audio-after-map-look-fixes`.
+- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **lượt 1 xong 13/12/2026, merge `684cec6b` + `131d4e3d`; full test 1146/0, check 0; lượt 2 chưa giao** | Nhánh: `lane-e/T-286-audio-after-map-look-fixes`.
 - Quyết định nền: **D-217** (chủ dự án chọn các đề xuất của [T-285](T-285-audio-audit-after-map-look.md)). Đọc lại Handoff của T-285: bảng theo khu, mục 3 "Danh sách đề xuất", mục 4 "Câu hỏi". Card này làm đúng những gì chủ dự án đã chọn.
 - **Mức âm:** mọi tiếng đều **nhỏ, nhẹ**, theo các mốc lane E đã ghi ở T-285 mục 3. Không có tiếng nào to hơn tiếng cùng loại đang có.
 - Nguồn âm: tự tổng hợp (Python + FFmpeg, CC0, khai báo AI-assisted như quy trình cũ của lane E) hoặc CC0/CC-BY, ghi đủ vào `game/audio/CREDITS.md`.
@@ -136,3 +136,12 @@ Tổng đã chạy: **265 passed, 0 failed**. Toàn bộ dấu vân va chạm kh
 - **Chưa làm:** Toàn bộ **Lượt 2** (chờ lượt 1 merge và prompt lượt 2); **chưa nghe bằng tai** (chờ chủ dự án nghe); full test và `tools/check.ps1` (integrator chạy khi merge).
 - **Yêu cầu thay đổi / ghi chú kiến trúc cho integrator:** Các test cũ `test_t253`, `test_t261`, `test_t262`, `test_t263`, `test_t264`, `test_t265` băm MD5 mọi `CollisionShape3D` (kể cả `Area3D`/`ReverbZone`) dưới `Campus` và mọi `node.get_meta_list()` (kể cả `metadata/surface`) trên bản `.tscn` độc lập của `gate.tscn`, `stadium.tscn`, `library.tscn`. Do đó `CampusReverbZones` được gắn dưới `Chapter3Director` (dùng chung C3–4) và `metadata/surface` của `gate`/`stadium`/`library` được áp qua `CampusAudioSetup.apply()` ngay lúc dựng chương để không làm vỡ bất kỳ hằng MD5 nào. Nếu integrator muốn chép luôn các `metadata/surface` đó vào `gate.tscn`/`stadium.tscn`/`library.tscn` và cập nhật 3 hằng MD5 tương ứng khi merge thì `CampusAudioSetup` vẫn tương thích hoàn toàn.
 - Blocked: không.
+
+## Review lượt 1 (integrator, 13/12/2026)
+- **Đạt.** Phạm vi đúng ngoại lệ của card: nhãn bề mặt của 70 ô nền `campus.tscn` và sân lát vườn; phần nối âm thanh trong `chapter3_director.gd`, `chapter4_director.gd`; `campus_audio_setup.gd` gán bề mặt, dựng vùng vang lúc chạy, đặt cạnh `Campus` nên dấu vân va chạm cũ giữ nguyên.
+- Bề mặt sàn chỉ dùng để chọn tiếng bước chân (`player.gd` `_floor_surface` → `footstep_player`). Tiếng động cho xác sống (`make_noise`) không phụ thuộc bề mặt, nên lối chơi lén không đổi.
+- Full test bằng `tools/test_parts.ps1` (`t286_merge`): lượt nền bị Claude Code dừng vì thiếu RAM ở phần 22; chạy tiếp bằng `-Resume`, integrator chờ ở nền trước nên không bị dừng nữa. Kết quả 1145 đạt / 1 hỏng, check 0 lỗi.
+  - Test hỏng: `test_t267_a30::test_only_meshes_and_materials_change`. `corridor.tscn` có thêm `RoomsReverbZone` (Area3D, `collision_layer` 0, hai khối phủ phòng 401–406 và 408), nên dấu vân `floor4.tscn` đổi. Lane E không chạy `levels/test_t267`.
+  - Integrator kiểm bằng probe: bỏ ba dòng của `RoomsReverbZone` thì dấu vân về đúng `415f5fe3…` (1879 dòng), tức chỉ có thêm vùng vang. Đổi hằng `FLOOR4_WITHOUT_RULES` thành `536397ec…` kèm ghi chú (`131d4e3d`); chạy lại `levels/test_t267` 8/0. Tổng **1146 đạt / 0 hỏng**.
+- Lần sau, card sửa cảnh tầng 4 phải kể `levels/test_t267` trong test liên quan.
+- Chờ chủ dự án nghe thử: bước chân cỏ và xi măng, vang nhà ăn, thư viện, tầng 4; tiếng hét chương 3; mưa phùn chương 4.
