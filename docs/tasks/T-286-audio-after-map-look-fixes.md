@@ -1,5 +1,5 @@
 # T-286 — Âm thanh sau đồ hoạ mới: sửa lỗi, bề mặt bước chân, vang, mưa, tiếng thêm
-- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **lượt 1 xong 13/12/2026, merge `684cec6b` + `131d4e3d`; full test 1146/0, check 0; lượt 2 chưa giao** | Nhánh: `lane-e/T-286-audio-after-map-look-fixes`.
+- Lane: **E** (Gemini, Google AI Pro, `gemini-4-neon`; D-216) | Trạng thái: **lượt 1 xong 13/12/2026, merge `684cec6b` + `131d4e3d`; lượt 2 integrator làm thay (D-218), merge 13/12, full test 1155/0, check 0; chờ chủ dự án nghe thử** | Nhánh: `lane-e/T-286-audio-after-map-look-fixes`.
 - Quyết định nền: **D-217** (chủ dự án chọn các đề xuất của [T-285](T-285-audio-audit-after-map-look.md)). Đọc lại Handoff của T-285: bảng theo khu, mục 3 "Danh sách đề xuất", mục 4 "Câu hỏi". Card này làm đúng những gì chủ dự án đã chọn.
 - **Mức âm:** mọi tiếng đều **nhỏ, nhẹ**, theo các mốc lane E đã ghi ở T-285 mục 3. Không có tiếng nào to hơn tiếng cùng loại đang có.
 - Nguồn âm: tự tổng hợp (Python + FFmpeg, CC0, khai báo AI-assisted như quy trình cũ của lane E) hoặc CC0/CC-BY, ghi đủ vào `game/audio/CREDITS.md`.
@@ -145,3 +145,40 @@ Tổng đã chạy: **265 passed, 0 failed**. Toàn bộ dấu vân va chạm kh
   - Integrator kiểm bằng probe: bỏ ba dòng của `RoomsReverbZone` thì dấu vân về đúng `415f5fe3…` (1879 dòng), tức chỉ có thêm vùng vang. Đổi hằng `FLOOR4_WITHOUT_RULES` thành `536397ec…` kèm ghi chú (`131d4e3d`); chạy lại `levels/test_t267` 8/0. Tổng **1146 đạt / 0 hỏng**.
 - Lần sau, card sửa cảnh tầng 4 phải kể `levels/test_t267` trong test liên quan.
 - Chờ chủ dự án nghe thử: bước chân cỏ và xi măng, vang nhà ăn, thư viện, tầng 4; tiếng hét chương 3; mưa phùn chương 4.
+
+## Lượt 2 (integrator làm thay lane E, D-218, 13/12/2026; Opus 5.5)
+
+Chủ dự án đề nghị integrator làm lượt 2. Mọi tiếng **dùng lại file sẵn có** trong game (CC0, đã có trong `game/audio/CREDITS.md`), không tạo tiếng mới. Mức đặt theo số đo LUFS (ffmpeg `ebur128`) và các mốc của T-285. Mỗi tiếng ngắn phát từ một `AudioStreamPlayer3D` tạm, `max_db` bằng `volume_db` để đứng sát nguồn cũng không to hơn (`game/scripts/audio/sfx_one_shot.gd`, mới).
+
+| Tiếng | File dùng lại (LUFS) | Mức phát | Nối ở |
+|---|---|---|---|
+| Cửa nhà tắm (gỗ) và cửa ban công (nhôm kính) của 401–406, 408 | `hinged_doors/wood_*`, `aluminium_glass_*` (−36…−42) | −6 dB như T-244 | `floor4_rooms.gd` → `HingedDoorAudio.attach` (tách từ `attach_all`) |
+| Cửa ban công 407 ở chương 2 | như trên | −6 dB | `chapter1_main.gd`: bỏ điều kiện "chỉ chương 1" (chủ dự án đã nghe T-244, bản `04ddc7d`) |
+| Cửa chính các phòng và cửa 407, **chỉ khi người chơi tự xoay** | `hinged_doors/wood_open`, `wood_close` | −6 dB; tiếng chốt khi cánh tới nơi | `room_door_hand.gd`, `door407.gd` (`_on_interact`). Cửa do truyện mở hay phá giữ tiếng riêng |
+| Click phím đèn pin | `ch1v2/cctv_switch.ogg` (−46) | 0 dB, không định vị | `phone_item.gd`: chỉ khi bấm phím; hết pin, cất điện thoại thì im |
+| Đập bình chữa cháy tầng 2 (ch. 3) | `ch3/bar_hit.ogg` (−35) | 0 dB, tầm 25 m | `chapter3_director.gd` |
+| Mở cửa thoát hiểm bằng chìa (ch. 3) | `sfx/door_latch` rồi `aluminium_glass_open` (−36) | −6 dB | `chapter3_director.gd` |
+| Chuông báo cháy tầng 1 (ch. 3) | `graphics_upgrade/fire_bell_soft.ogg` (−36, T-212) thay `lock_alarm.ogg` (−30) | −4 dB như cũ: nhỏ hơn trước khoảng 5,5 dB | `FIRE_BELL_STREAM` |
+| Cầu dao đèn pha sân vận động (ch. 3, cú doạ 1,5 s) | `ch1v2/power_switch` (−42) khi bật, `power_short` (−32) khi tắt | 0 dB / −10 dB, từ cột gần người chơi | `chapter3_director.gd` `_stadium_breaker`. Không thêm tiếng ù (đèn chỉ sáng 1,5 s, sân giữ tối D-204) |
+| Nắp trần, chớp thông gió phòng 407 (ch. 4) | `hinged_doors/wood_open` (−36), `ch1/locker_unlock` (−38) | −4 dB, −2 dB | `search_feedback.gd` `open()` |
+| Lật vạt giường (ch. 4) | `ch1/bunk_creak.ogg` (−44) | 0 dB | `bed_slat.gd` |
+| Ù đèn tuýp: 3 điểm nhà B (đèn giữa tầng 1–3), 3 điểm nhà ăn (bóng tây, giữa, đông) | `ambience/fluorescent_hum.ogg` (−44, D-017) | −12 dB, tầm 5 m (tầng 4: −10 dB, 6 m) | `campus_audio_setup.gd` `add_hum`; nhà ăn gắn vào đèn của đồ hoạ mới (`canteen_look.gd`), tắt đồ hoạ mới thì gắn vào đèn trần giữa. Tiếng ù theo đèn: đèn tắt thì im |
+| Nhỏ giọt: trên chỗ sập cầu thang thoát hiểm, góc kho nhà ăn | `sfx/water_drip_01..03` (−18) | −16 dB, 6–15 s một giọt, tầm 14 m | `campus_audio_setup.gd` |
+
+Không làm: dời `MonitorAudio`, `Nurse1/2` ở phòng bệnh (T-285 P3b, chủ dự án chưa chọn); đồng hồ giữ im lặng (D-217).
+
+**Kiểm tra lượt 2:**
+- Test mới `game/tests/audio/test_t286_audio_round2.gd` (10 bài):
+  - tiếng ngắn nhỏ, tự huỷ;
+  - cửa có tiếng mở, tiếng chốt chờ cánh tới nơi;
+  - cửa phòng chỉ kêu khi người chơi xoay;
+  - cửa có bản lề ở 401–408;
+  - các tiếng chương 3;
+  - click đèn pin chỉ ở phím;
+  - nắp, chớp, vạt chương 4;
+  - tiếng ù và nhỏ giọt, có và không có đồ hoạ mới.
+- `test_t244_door_audio_wiring.gd`: bài "chương 2 im" thành "chương 2 có tiếng cửa mở bằng tay" theo D-217.
+- Một lỗi tìm ra khi chạy test chương 3: tiếng có hẹn giờ dùng lambda giữ tham chiếu bộ phát, nên khi cảnh bị huỷ trước, Godot in "Lambda capture … was freed". Đã sửa: hẹn giờ nối thẳng vào `player.play`.
+- Test liên quan: `tests/audio/` 144/0, `core/test_chapter3` 22/0, `core/test_chapter4` 15/0, `player/test_t244` 2/0, `player/test_survival` 14/0, `player/test_ch4_gameplay` 17/0, `levels/test_t279` 4/0, `levels/test_t255` 12/0, `levels/test_t267` 8/0, `levels/test_campus` 5/0, `levels/test_t263` 12/0.
+- Full test bằng `tools/test_parts.ps1 -Check -RunName t286r2` (chờ ở nền trước): 25/25 phần, **1155 đạt / 0 hỏng**, check **0 lỗi** (`build/test_parts/t286r2/summary.txt`).
+- **Chưa nghe bằng tai.** Chủ dự án nghe thử trong bản chơi sau khi merge.
