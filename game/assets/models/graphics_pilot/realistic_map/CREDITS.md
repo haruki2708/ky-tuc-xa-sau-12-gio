@@ -132,3 +132,9 @@ Lượt 1 (hình mẫu) có thêm `cctv_light_set.glb` (giường, tủ thép nh
 
 - `wave7/tree_phuong_look.glb`: cây phượng tán thưa, có tầng, chỉ dùng khi bật `--look=1`. Dựng bằng script Blender `art_source/graphics_upgrade/map_look/r4/build_r4_trees.py` (không extension, không tải về).
 - `textures/.../wave7/leaf_phuong_look.png`: bộ lá phượng vẽ bằng code (`art_source/graphics_upgrade/map_look/r4/make_r4_textures.py`, numpy + Pillow), không ảnh AI, không tải về.
+
+## T-288 · Lớp vữa và các mép vỡ khi bật MapLook
+
+- Lane B (Codex), 14/12/2026. Mã nguồn tự viết tại [map_look/t288](../../../../../art_source/graphics_upgrade/map_look/t288/), không dùng ảnh GPT làm texture, không lấy thêm tài nguyên bên ngoài.
+- `wave1/stair_breaks_look.glb` do Blender 5.2.2 chạy `build_breaks.py`. Bốn mesh tại hai cầu thang, 4.104 tam giác, dùng lại bê tông W1RubbleLook của R3. Bụi trên nền là một mặt phẳng 2 tam giác do GDScript dựng.
+- `game/assets/textures/graphics_pilot/realistic_map/wave1/plaster_loss_look.png` do `make_plaster.py` tính bằng NumPy, OpenCV và Pillow, 1024 × 1024. Ba kênh là độ bong, hạt vữa và bụi. Phông ban công dùng lại ảnh vữa, nhiễu của T-222.

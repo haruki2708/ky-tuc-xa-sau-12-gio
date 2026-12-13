@@ -40,7 +40,7 @@ const BALCONY_SPILL_AT: Array[Vector3] = [Vector3(4.6, 2.5, -7.8), Vector3(0.7, 
 ## The buildings behind the balcony (outside.glb) were lit by the old, brighter ambient light only: with the
 ## look they glow faintly by themselves (their own texture as emission).
 # T-288: pick out the parapets and the projecting edges, never the glass.
-const OUTSIDE_GLOW := {"OutsideFacade": 0.22, "OutsideConcrete": 0.12, "OutsideGround": 0.04, "OutsideLeaves": 0.04,
+const OUTSIDE_GLOW := {"OutsideGround": 0.04, "OutsideLeaves": 0.04,
 	"OutsideGrass": 0.04, "OutsideBark": 0.04}
 const OUTSIDE_GLOW_COLOR := Color(0.4, 0.52, 0.9)
 
@@ -133,8 +133,18 @@ static func outside_glow(furnished: Node3D) -> void:
 		return
 	for mesh: MeshInstance3D in outside.find_children("*", "MeshInstance3D", true, false):
 		for surface in mesh.mesh.get_surface_count():
-			var source := mesh.mesh.surface_get_material(surface)
-			if source == null or not OUTSIDE_GLOW.has(source.resource_name):
+			var source := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+			if source == null:
+				continue
+			if source.resource_name in ["OutsideFacade", "OutsideConcrete"]:
+				var masonry := ShaderMaterial.new()
+				masonry.shader = load("res://rendering/balcony_masonry_look.gdshader")
+				masonry.set_shader_parameter("noise", load(Room407Furnish.SHELL_TEX + "noise.png"))
+				masonry.set_shader_parameter("plaster", source.albedo_texture)
+				masonry.set_shader_parameter("slab", source.resource_name == "OutsideConcrete")
+				mesh.set_surface_override_material(surface, masonry)
+				continue
+			if not OUTSIDE_GLOW.has(source.resource_name):
 				continue
 			var material := mesh.get_active_material(surface).duplicate() as StandardMaterial3D
 			if material == null:
@@ -147,8 +157,6 @@ static func outside_glow(furnished: Node3D) -> void:
 			material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			material.emission_texture = material.albedo_texture
 			material.emission_energy_multiplier = OUTSIDE_GLOW[source.resource_name]
-			if source.resource_name in ["OutsideFacade", "OutsideConcrete"]:
-				material.emission = Color(0.65, 0.70, 0.82)
 
 
 ## The four nets get the tulle shader on their weave surfaces (the hems keep their cotton).
@@ -189,8 +197,10 @@ static func shell(furnished: Node3D) -> void:
 					var copy := mesh.get_active_material(i).duplicate() as ShaderMaterial
 					for parameter: String in SHELL[key]:
 						copy.set_shader_parameter(parameter, SHELL[key][parameter])
+					if key == "ShellWall":
+						copy.next_pass = preload("res://rendering/plaster_loss_look.gd").create()
 					if divider:
-						copy.set_shader_parameter("base_tint", Color(1.52, 1.46, 0.72))
+						copy.set_shader_parameter("base_tint", Color(1.64, 1.48, 0.52))
 						copy.set_shader_parameter("look_lift", 0.32)
 					copies[variant] = copy
 				mesh.set_surface_override_material(i, copies[variant])

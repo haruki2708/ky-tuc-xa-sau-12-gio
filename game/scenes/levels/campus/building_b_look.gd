@@ -18,6 +18,7 @@ const PILES := [
 ]
 const PILE_PREFIX := "MapLook"
 const WAVE2 := "res://assets/models/graphics_pilot/realistic_map/wave2/"
+const PLASTER := preload("res://rendering/plaster_loss_look.gd")
 
 
 static func apply(building: Node3D) -> void:
@@ -32,6 +33,7 @@ static func apply(building: Node3D) -> void:
 		old.get_parent().add_child(model)
 		old.visible = false
 
+	_stair_damage(building)
 	_main_door(building.get_node_or_null("MainDoor") as Node3D)
 
 	# T-281: the backs of the furniture sit just clear of the skirting. The hall
@@ -78,6 +80,43 @@ static func _main_door(door: Node3D) -> void:
 				finish.metallic = 0.42
 				finish.roughness = 0.32
 			mesh.set_surface_override_material(i, finish)
+
+
+## T-288: keep the plaster pass local to the stair wells. In particular the
+## wall beside the crack clue gets the pass, the crack mesh itself does not.
+static func _stair_damage(building: Node3D) -> void:
+	var loss := PLASTER.create()
+	for path: String in ["MainStairs/W1Stairs", "FireStairs/W1Stairs"]:
+		var stairs := building.get_node_or_null(path)
+		if not stairs:
+			continue
+		var wall := stairs.find_child("Walls", true, false) as MeshInstance3D
+		if not wall:
+			continue
+		for i in wall.mesh.get_surface_count():
+			var source := wall.get_active_material(i)
+			if source.resource_name in ["W1StairWall", "W1StairDado"]:
+				var local := source.duplicate() as Material
+				local.next_pass = loss
+				wall.set_surface_override_material(i, local)
+
+	var breaks := (load(WAVE1 + "stair_breaks_look.glb") as PackedScene).instantiate() as Node3D
+	breaks.name = "MapLookBreaks"
+	building.add_child(breaks)
+	var concrete := load(WAVE1 + "materials/W1RubbleLook.tres") as Material
+	for mesh: MeshInstance3D in breaks.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = concrete
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Fire landing navigation begins at z = 0.32.
+	var dust := MeshInstance3D.new()
+	dust.name = "FireDust"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(2.32, 0.30)
+	dust.mesh = plane
+	dust.material_override = PLASTER.create(true)
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dust.position = Vector3(45.3, -6.597, 0.15)
+	breaks.add_child(dust)
 
 
 static func _prop(parent: Node3D, id: String, at: Vector3, yaw: float = 0.0, asset: String = "") -> Node3D:
