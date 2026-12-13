@@ -19,7 +19,7 @@ ASSETS = [
     ("bar_swing", .55, -39, False), ("bar_hit", .8, -35, False),
     ("bar_miss", .6, -43, False), ("bar_bend", 1., -42, False),
     ("bar_break", 1.4, -36, False), ("pant", 1.3, -43, False),
-    *[(f"run_{surface}_{i:02}", .55, -39, False) for surface in ("grass", "concrete") for i in range(1, 5)],
+    *[(f"run_{surface}_{i:02}", .55, -53, False) for surface in ("grass", "concrete") for i in range(1, 5)],
     ("wind", 8., -53, True), ("stadium", 8., -52, True),
     ("canteen", 8., -54, True), ("stairs", 8., -52, True),
     ("far_scream", 3., -48, False), ("rescue_siren", 9., -57, True),
@@ -63,7 +63,7 @@ def synthesize(name: str, seconds: float, seed: int) -> list[float]:
             value = (.7 * low + (.3 if grass or drag else .1) * mid) * hit(.03, 7 if drag else 24)
             value += .12 * math.sin(tau * (93 if grass else 135) * t) * hit(.04, 22)
             if not grass and not drag:
-                value += .07 * noise * hit(.035, 80)
+                value += .035 * noise * hit(.035, 80)
         elif name.startswith("door_") or name in ("bar_hit", "bar_break", "bar_bend"):
             value = (.6 * low + .14 * math.sin(tau * 83 * t)) * hit(.04, 12)
             if name.startswith("bar_"):
@@ -120,16 +120,29 @@ def synthesize(name: str, seconds: float, seed: int) -> list[float]:
 
 
 def main() -> None:
+    only = sys.argv[2] if len(sys.argv) >= 3 and sys.argv[1] == "--only" else ""
     ffmpeg = str(next(Path("D:/Tools/ffmpeg").glob("**/ffmpeg.exe")))
     raw_dir, out_dir = SOURCE / "ch3/raw", ROOT / "game/audio/ch3"
     raw_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
+    report_path = SOURCE / "ch3/build_report.json"
+    existing = {}
+    if only and report_path.exists():
+        old_report = json.loads(report_path.read_text(encoding="utf-8"))
+        existing = {entry["name"]: entry for entry in old_report.get("assets", [])}
     report = {"ffmpeg": run(ffmpeg, ["-version"]).stdout.decode().splitlines()[0], "assets": []}
     with tempfile.TemporaryDirectory(prefix="ch3_", dir=SOURCE) as scratch:
         for index, (name, seconds, target, loop) in enumerate(ASSETS):
+            if only and not name.startswith(only) and name in existing:
+                report["assets"].append(existing[name])
+                continue
             raw, prepared, out = raw_dir / (name + ".wav"), Path(scratch) / (name + ".wav"), out_dir / (name + ".ogg")
             write_wav(raw, synthesize(name, seconds, 18601 + index))
             filters = "highpass=f=35,lowpass=f=7500"
+            if name.startswith("run_concrete_"):
+                filters = "highpass=f=35,lowpass=f=2400"
+            elif name.startswith("run_grass_"):
+                filters = "highpass=f=35,lowpass=f=2800"
             if name.endswith("soft") or name == "corpse_mumble":
                 filters += ",lowpass=f=700"
             if name == "camera_room_loss":

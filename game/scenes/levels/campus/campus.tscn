@@ -5016,7 +5016,7 @@ position = Vector3(0, 0, 0)
 
 [node name="Tile_-80_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5030,7 +5030,7 @@ mesh = SubResource("s3")
 
 [node name="Tile_-80_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5044,7 +5044,7 @@ mesh = SubResource("s5")
 
 [node name="Tile_-80_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5058,7 +5058,7 @@ mesh = SubResource("s7")
 
 [node name="Tile_-80_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5072,7 +5072,7 @@ mesh = SubResource("s9")
 
 [node name="Tile_-80_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5086,7 +5086,7 @@ mesh = SubResource("s11")
 
 [node name="Tile_-80_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5100,7 +5100,7 @@ mesh = SubResource("s13")
 
 [node name="Tile_-80_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(-55, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5114,7 +5114,7 @@ mesh = SubResource("s15")
 
 [node name="Tile_-30_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5127,7 +5127,7 @@ mesh = SubResource("s17")
 
 [node name="Tile_-30_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5140,7 +5140,7 @@ mesh = SubResource("s19")
 
 [node name="Tile_-30_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5153,7 +5153,7 @@ mesh = SubResource("s21")
 
 [node name="Tile_-30_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5167,7 +5167,7 @@ mesh = SubResource("s23")
 
 [node name="Tile_-30_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5181,7 +5181,7 @@ mesh = SubResource("s25")
 
 [node name="Tile_-30_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5195,7 +5195,7 @@ mesh = SubResource("s27")
 
 [node name="Tile_-30_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(-5, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5209,7 +5209,7 @@ mesh = SubResource("s29")
 
 [node name="Tile_20_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5222,7 +5222,7 @@ mesh = SubResource("s31")
 
 [node name="Tile_20_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5235,7 +5235,7 @@ mesh = SubResource("s33")
 
 [node name="Tile_20_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5248,7 +5248,7 @@ mesh = SubResource("s35")
 
 [node name="Tile_20_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5261,7 +5261,7 @@ mesh = SubResource("s37")
 
 [node name="Tile_20_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5274,7 +5274,7 @@ mesh = SubResource("s39")
 
 [node name="Tile_20_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5287,7 +5287,7 @@ mesh = SubResource("s41")
 
 [node name="Tile_20_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(45, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5301,7 +5301,7 @@ mesh = SubResource("s43")
 
 [node name="Tile_70_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5314,7 +5314,7 @@ mesh = SubResource("s45")
 
 [node name="Tile_70_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5327,7 +5327,7 @@ mesh = SubResource("s47")
 
 [node name="Tile_70_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5340,7 +5340,7 @@ mesh = SubResource("s49")
 
 [node name="Tile_70_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5353,7 +5353,7 @@ mesh = SubResource("s51")
 
 [node name="Tile_70_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5366,7 +5366,7 @@ mesh = SubResource("s53")
 
 [node name="Tile_70_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5379,7 +5379,7 @@ mesh = SubResource("s55")
 
 [node name="Tile_70_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(95, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5393,7 +5393,7 @@ mesh = SubResource("s57")
 
 [node name="Tile_120_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5407,7 +5407,7 @@ mesh = SubResource("s59")
 
 [node name="Tile_120_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5420,7 +5420,7 @@ mesh = SubResource("s61")
 
 [node name="Tile_120_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5434,7 +5434,7 @@ mesh = SubResource("s63")
 
 [node name="Tile_120_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5447,7 +5447,7 @@ mesh = SubResource("s65")
 
 [node name="Tile_120_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5460,7 +5460,7 @@ mesh = SubResource("s67")
 
 [node name="Tile_120_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5473,7 +5473,7 @@ mesh = SubResource("s69")
 
 [node name="Tile_120_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(145, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5487,7 +5487,7 @@ mesh = SubResource("s71")
 
 [node name="Tile_170_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5500,7 +5500,7 @@ mesh = SubResource("s73")
 
 [node name="Tile_170_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5513,7 +5513,7 @@ mesh = SubResource("s75")
 
 [node name="Tile_170_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5526,7 +5526,7 @@ mesh = SubResource("s77")
 
 [node name="Tile_170_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5539,7 +5539,7 @@ mesh = SubResource("s79")
 
 [node name="Tile_170_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5552,7 +5552,7 @@ mesh = SubResource("s81")
 
 [node name="Tile_170_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5565,7 +5565,7 @@ mesh = SubResource("s83")
 
 [node name="Tile_170_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(195, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5579,7 +5579,7 @@ mesh = SubResource("s85")
 
 [node name="Tile_220_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5592,7 +5592,7 @@ mesh = SubResource("s87")
 
 [node name="Tile_220_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5605,7 +5605,7 @@ mesh = SubResource("s89")
 
 [node name="Tile_220_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5619,7 +5619,7 @@ mesh = SubResource("s91")
 
 [node name="Tile_220_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5632,7 +5632,7 @@ mesh = SubResource("s93")
 
 [node name="Tile_220_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5645,7 +5645,7 @@ mesh = SubResource("s95")
 
 [node name="Tile_220_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5658,7 +5658,7 @@ mesh = SubResource("s97")
 
 [node name="Tile_220_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(245, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5672,7 +5672,7 @@ mesh = SubResource("s99")
 
 [node name="Tile_270_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5686,7 +5686,7 @@ mesh = SubResource("s101")
 
 [node name="Tile_270_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5700,7 +5700,7 @@ mesh = SubResource("s103")
 
 [node name="Tile_270_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5714,7 +5714,7 @@ mesh = SubResource("s105")
 
 [node name="Tile_270_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5727,7 +5727,7 @@ mesh = SubResource("s107")
 
 [node name="Tile_270_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5740,7 +5740,7 @@ mesh = SubResource("s109")
 
 [node name="Tile_270_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5753,7 +5753,7 @@ mesh = SubResource("s111")
 
 [node name="Tile_270_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(295, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5767,7 +5767,7 @@ mesh = SubResource("s113")
 
 [node name="Tile_320_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5781,7 +5781,7 @@ mesh = SubResource("s115")
 
 [node name="Tile_320_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5795,7 +5795,7 @@ mesh = SubResource("s117")
 
 [node name="Tile_320_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5809,7 +5809,7 @@ mesh = SubResource("s119")
 
 [node name="Tile_320_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5823,7 +5823,7 @@ mesh = SubResource("s121")
 
 [node name="Tile_320_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5837,7 +5837,7 @@ mesh = SubResource("s123")
 
 [node name="Tile_320_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5851,7 +5851,7 @@ mesh = SubResource("s125")
 
 [node name="Tile_320_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(345, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5865,7 +5865,7 @@ mesh = SubResource("s127")
 
 [node name="Tile_370_-60" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, -35)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5879,7 +5879,7 @@ mesh = SubResource("s129")
 
 [node name="Tile_370_-10" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 15)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5893,7 +5893,7 @@ mesh = SubResource("s131")
 
 [node name="Tile_370_40" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 65)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5907,7 +5907,7 @@ mesh = SubResource("s133")
 
 [node name="Tile_370_90" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 115)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5921,7 +5921,7 @@ mesh = SubResource("s135")
 
 [node name="Tile_370_140" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 165)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5935,7 +5935,7 @@ mesh = SubResource("s137")
 
 [node name="Tile_370_190" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 215)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0
@@ -5949,7 +5949,7 @@ mesh = SubResource("s139")
 
 [node name="Tile_370_240" type="StaticBody3D" parent="Ground"]
 position = Vector3(395, -10.09, 265)
-metadata/surface = &"tile"
+metadata/surface = &"grass"
 metadata/is_floor = true
 collision_layer = 1
 collision_mask = 0

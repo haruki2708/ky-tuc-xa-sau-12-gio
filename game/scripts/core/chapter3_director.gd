@@ -394,7 +394,16 @@ func _place_audio_rigs() -> void:
 	add_child(player_audio)
 	_environment = Ch3Environment.new()
 	_environment.name = "Ch3Environment"
+	var insects := get_parent().get_node_or_null("Floor4/Corridor/YardInsects") as AmbientEmitter if get_parent() != null else null
+	if insects != null:
+		_environment.insect_emitters.append(insects)
+	if _chapter() == 3:
+		for anchor_name: String in ["Start_garden", "Start_stadium", "Start_gate", "GuardBooth", "CanteenExit", "Clues/GatePillar"]:
+			var point := _anchor(anchor_name)
+			if point != null:
+				_environment.scream_points.append(point)
 	add_child(_environment)
+	CampusAudioSetup.apply(self, _campus, _player)
 	_ch3_music = Ch3Music.new()
 	_ch3_music.name = "Ch3Music"
 	add_child(_ch3_music)

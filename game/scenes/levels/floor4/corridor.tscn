@@ -736,6 +736,12 @@ size = Vector3(0.3, 0.36, 0.3)
 [sub_resource type="BoxShape3D" id="s185"]
 size = Vector3(44, 3, 4)
 
+[sub_resource type="BoxShape3D" id="t286_rooms_401_406"]
+size = Vector3(23.9, 3, 6.9)
+
+[sub_resource type="BoxShape3D" id="t286_room_408"]
+size = Vector3(5.9, 3, 6.9)
+
 [sub_resource type="StandardMaterial3D" id="s186"]
 albedo_color = Color(0.035, 0.065, 0.045, 1)
 roughness = 0.85
@@ -2484,6 +2490,21 @@ emitters = Array[NodePath]([NodePath("../CorridorLight_401/LightHum"), NodePath(
 
 [node name="Shape" type="CollisionShape3D" parent="AmbientZone"]
 shape = SubResource("s185")
+
+[node name="RoomsReverbZone" type="Area3D" parent="."]
+script = ExtResource("e11")
+collision_layer = 0
+collision_mask = 2
+preset = 0
+mix_priority = 1
+
+[node name="Shape_401_406" type="CollisionShape3D" parent="RoomsReverbZone"]
+position = Vector3(18, 1.5, -3.5)
+shape = SubResource("t286_rooms_401_406")
+
+[node name="Shape_408" type="CollisionShape3D" parent="RoomsReverbZone"]
+position = Vector3(41, 1.5, -3.5)
+shape = SubResource("t286_room_408")
 
 [node name="YardTree_0" type="Node3D" parent="."]
 visible = false

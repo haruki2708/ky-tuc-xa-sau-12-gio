@@ -237,6 +237,8 @@ func _scare_position(id: StringName) -> Vector3:
 
 
 func _audio_area(area: StringName) -> void:
+	if _environment != null and area in [&"library", &"407", &"hospital"]:
+		_environment.stop_bed()
 	if _audio == null:
 		return
 	# The rig joins the scene deferred: until it is ready, set the area after.
