@@ -473,7 +473,21 @@ Cuối phiên báo ngắn bằng tiếng Việt: xong gì, commit, bảng ba c�
 Integrator chạy lane B ngầm: `pwsh D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-281 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-281.txt`. Chủ dự án không dán prompt. Mở tay nếu cần: `D:\GAME_WORK\mo_codex_lane_b.cmd`. Việc đầu: [T-281](../tasks/T-281-building-b-props-look.md) (đồ vật nhà B). Gemini (Antigravity) chuyển sang lane C (`lane-c.md`). Các mục 1v–1x (agy) không dán nữa.
 
 ## 1z. Giao T-288 (14/12/2026, D-219): đánh bóng các chỗ còn lệch so với ảnh GPT
-Integrator chạy ngầm: `pwsh D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-288 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-288.txt`. Chủ dự án không dán. Card: [T-288](../tasks/T-288-map-look-polish.md). Chỉ push nhánh; merge sau danh sách lỗi chơi thử bản `31467bd4`.
+Integrator chạy ngầm `chay_lane.ps1 -Lane B -Task T-288 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-288.txt`, **qua Task Scheduler** (tác vụ `KTX_LaneB`). Cách này để lane B không chết theo phiên Claude Code: tiến trình nền của phiên bị dọn khi phiên rảnh hoặc đóng. Bắt đầu 14/12 00:32. Log: `D:\GAME_WORK\lane_logs\B_T-288_20261214-0032.log`, báo cáo cuối ở `..._last.txt`. Chủ dự án không dán. Card: [T-288](../tasks/T-288-map-look-polish.md). Chỉ push nhánh; merge sau danh sách lỗi chơi thử bản `31467bd4`.
+
+**Dừng lane B** (khi chủ dự án sắp chơi thử), PowerShell:
+```powershell
+$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'chay_lane.ps1' }
+$p | ForEach-Object { taskkill /PID $_.ProcessId /T /F }   # pwsh -> node -> codex -> godot
+Get-Content D:\GAME_WORK\GODOT_DANG_CHAY.txt -ErrorAction SilentlyContinue   # PID trong khoá đã chết và không còn godot nào chạy -> xoá file khoá
+```
+Lane C: chủ dự án bảo cửa sổ agy dừng (prompt mục 0a của `lane-c.md` đã dặn).
+
+**Chạy tiếp lane B** sau khi chơi thử:
+```powershell
+$a = New-ScheduledTaskAction -Execute (Get-Command pwsh).Source -WorkingDirectory D:\GAME_WORK -Argument '-WindowStyle Minimized -File D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-288 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-288_resume.txt -Resume'
+Set-ScheduledTask -TaskName KTX_LaneB -Action $a; Start-ScheduledTask -TaskName KTX_LaneB
+```
 
 ## 2. Prompt giao việc (integrator điền T-xxx)
 ```text
