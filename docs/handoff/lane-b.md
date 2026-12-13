@@ -472,6 +472,9 @@ Cuối phiên báo ngắn bằng tiếng Việt: xong gì, commit, bảng ba c�
 ## 1y. D-211 (12/12/2026): lane B nay là Codex, GPT 6.3 Astra (tài khoản GPT của lane C cũ, `.codex-accountC`), ở `D:\GAME_WORK\lane-b2`
 Integrator chạy lane B ngầm: `pwsh D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-281 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-281.txt`. Chủ dự án không dán prompt. Mở tay nếu cần: `D:\GAME_WORK\mo_codex_lane_b.cmd`. Việc đầu: [T-281](../tasks/T-281-building-b-props-look.md) (đồ vật nhà B). Gemini (Antigravity) chuyển sang lane C (`lane-c.md`). Các mục 1v–1x (agy) không dán nữa.
 
+## 1z. Giao T-288 (14/12/2026, D-219): đánh bóng các chỗ còn lệch so với ảnh GPT
+Integrator chạy ngầm: `pwsh D:\GAME_WORK\chay_lane.ps1 -Lane B -Task T-288 -PromptFile D:\GAME_WORK\lane_logs\prompts\B_T-288.txt`. Chủ dự án không dán. Card: [T-288](../tasks/T-288-map-look-polish.md). Chỉ push nhánh; merge sau danh sách lỗi chơi thử bản `31467bd4`.
+
 ## 2. Prompt giao việc (integrator điền T-xxx)
 ```text
 Việc mới cho lane B: <T-xxx> — đọc docs/tasks/<file card>.md.
